@@ -64,11 +64,11 @@ def _scenario_tables(summaries: Path, names) -> str:
     return "\n".join(parts)
 
 
-def build_report(out_dir, include_browser: bool = True) -> Path:
+def build_report(out_dir, include_browser: bool = True, report_dir=None) -> Path:
     """Regenerate figures, the browser and ``reports/index.html`` for ``out_dir``."""
     out = Path(out_dir)
     summaries = out / "summaries"
-    reports = out / "reports"
+    reports = Path(report_dir) if report_dir is not None else out / "reports"
     reports.mkdir(parents=True, exist_ok=True)
 
     explorer_path = None
@@ -204,11 +204,14 @@ This page is generated only from <code>summaries/*.csv</code>.</p>
     return path
 
 
-def _auto_out() -> Path:
+def _auto_out() -> Path | None:
     full = Path("artifacts") / "summaries" / "deals.csv"
     if full.is_file():
         return Path("artifacts")
-    return Path("artifacts") / "smoke"
+    smoke = Path("artifacts") / "smoke" / "summaries" / "deals.csv"
+    if smoke.is_file():
+        return Path("artifacts") / "smoke"
+    return None
 
 
 def main() -> int:
@@ -220,7 +223,11 @@ def main() -> int:
     parser.add_argument("--no-browser", action="store_true")
     args = parser.parse_args()
     out = args.out or _auto_out()
-    path = build_report(out, include_browser=not args.no_browser)
+    if out is None:
+        print("no campaign summaries found; run `make smoke` or `make full` first")
+        return 1
+    report_dir = Path("reports") if Path(out) == Path("artifacts") else None
+    path = build_report(out, include_browser=not args.no_browser, report_dir=report_dir)
     print(f"wrote {path}")
     return 0
 

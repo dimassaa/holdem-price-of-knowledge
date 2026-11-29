@@ -179,7 +179,8 @@ def main() -> int:
     if not args.no_report:
         from pokervoi.report import build_report
 
-        build_report(out, include_browser=True)
+        top_level = Path("reports") if mode == "full" else None
+        build_report(out, include_browser=True, report_dir=top_level)
 
     deals_played = len({row["deal"] for row in rows})
     print(
