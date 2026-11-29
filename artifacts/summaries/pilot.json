@@ -1,0 +1,19 @@
+{
+  "audit_deals": 216,
+  "audit_threshold": 0.9815902140672783,
+  "auditable_slots": 1308,
+  "master_seed": 20261129,
+  "mc_iterations": 400,
+  "n_deals": 2160,
+  "pilot_agreement": 0.9915902140672783,
+  "rows": 11682,
+  "sigma": {
+    "delta_1a_0": 3.1693165037088114,
+    "delta_1b_0": 3.0211725651097776,
+    "delta_2_0": 3.174499336117192,
+    "delta_2_1": 2.0931216701670716
+  },
+  "sigma_max": 3.174499336117192,
+  "sigma_reference_deviation": -0.3158406603195707,
+  "sigma_spec_reference": 4.64
+}
