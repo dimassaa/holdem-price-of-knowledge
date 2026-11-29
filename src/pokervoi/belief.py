@@ -317,3 +317,15 @@ def get_mc_iterations() -> int:
 def observation_field_names() -> tuple[str, ...]:
     """Field names of :class:`Observation`, in declaration order."""
     return tuple(f.name for f in fields(Observation))
+
+
+def observe(state, seat: int) -> Observation:
+    """Build the complete policy input for ``seat`` from the engine state.
+
+    This is the single place where a hole card enters an Observation, and it is
+    always the acting seat's own two cards. Everything else comes from
+    :meth:`PublicView.of`, which cannot represent a hole card at all.
+    """
+    view = PublicView.of(state, seat)
+    public = {name: getattr(view, name) for name in PUBLIC_FIELDS}
+    return Observation(hole=tuple(int(c) for c in state.seats[seat].hole), **public)
