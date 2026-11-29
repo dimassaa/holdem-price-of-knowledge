@@ -143,7 +143,7 @@ class AggressiveStrategy(Strategy):
             htype = start_hand_type(obs.hole)
             if htype not in RANGES["Aggressive"]:
                 return Action(FOLD, 0)
-            steal = relative_position(obs) == "late" and htype in STEAL_RANGE
+            steal = (not _ABLATE_SEMI_BLUFFS[0]) and relative_position(obs) == "late" and htype in STEAL_RANGE
             raise_now = (htype in RAISE_RANGES["Aggressive"] or steal) and can_raise(obs)
             if raise_now and obs.to_call > 0:
                 base = (4 if steal else 3) * BIG_BLIND
@@ -152,7 +152,7 @@ class AggressiveStrategy(Strategy):
 
         equity = oracle.equity(obs.hole, obs.board, obs.n_live - 1)
         if obs.to_call == 0:
-            if preflop_aggressor(obs) == obs.seat and can_raise(obs) and stack >= 2:
+            if (not _ABLATE_SEMI_BLUFFS[0]) and preflop_aggressor(obs) == obs.seat and can_raise(obs) and stack >= 2:
                 return Action(BET, bet_size(obs, 0.66))
             if equity >= 0.5 and can_raise(obs) and stack >= 2:
                 return Action(BET, bet_size(obs, 0.6))
@@ -215,7 +215,7 @@ class AdaptiveStrategy(Strategy):
             htype = start_hand_type(obs.hole)
             if htype not in RANGES["Adaptive"]:
                 return Action(FOLD, 0)
-            steal = relative_position(obs) == "late"
+            steal = (not _ABLATE_SEMI_BLUFFS[0]) and relative_position(obs) == "late"
             raise_now = (htype in RAISE_RANGES["Adaptive"] or steal) and can_raise(obs)
             if raise_now and obs.to_call > 0:
                 base = (4 if steal else 3) * BIG_BLIND
@@ -251,6 +251,21 @@ STRATEGIES = {
 }
 
 STYLE_ORDER = ("Tight", "Loose", "Aggressive", "Passive", "Mathematician", "Adaptive")
+
+# R6's ablation switch. Module state is the one global in the policy layer;
+# it exists only so the robustness run can remove the two inherited
+# semi-bluff branches without a second policy module.
+_ABLATE_SEMI_BLUFFS = [False]
+
+
+def set_ablate_semi_bluffs(flag: bool) -> None:
+    """Disable the Aggressive c-bet-with-air and Adaptive steal branches."""
+    _ABLATE_SEMI_BLUFFS[0] = bool(flag)
+
+
+def ablate_semi_bluffs() -> bool:
+    """Whether the semi-bluff branches are currently disabled."""
+    return _ABLATE_SEMI_BLUFFS[0]
 
 
 def for_name(name: str) -> Strategy:

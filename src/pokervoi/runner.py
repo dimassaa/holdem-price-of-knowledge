@@ -45,6 +45,9 @@ class ArmPlay:
     target_live: int
     snapshots: dict[int, Snapshot] = field(default_factory=dict)
     baseline_net_bb: float | None = None
+    n_queries: int = 0
+    equity_informed: float = 0.0
+    equity_control: float = 0.0
 
 
 def _arm_cards(deal: Deal, arm: str, holes) -> tuple[tuple[int, ...], int, int]:
@@ -73,6 +76,7 @@ def play_arm(
     *,
     capture_snapshots: bool = False,
     start_snapshot: Snapshot | None = None,
+    measure_instrument: bool = False,
     decide_factory=None,
 ) -> ArmPlay:
     """Play one arm of one deal.
@@ -93,6 +97,8 @@ def play_arm(
     slots: list[tuple[int, str]] = []
     target_live = {"value": 0, "done": False}
     snapshots: dict[int, Snapshot] = {}
+    queries = [0]
+    instrument = {"done": False, "informed": 0.0, "control": 0.0}
 
     policies = [for_name(style) for style in styles]
 
@@ -101,15 +107,18 @@ def play_arm(
         is_focal = idx == focal and state.round_idx >= reveal_street
         this_known = known if is_focal else ()
         this_target = target if is_focal else -1
-        oracle = make_oracle(
-            view,
-            (master_seed, deal.deal, state.round_idx, idx, salt),
-            this_known,
-            this_target,
-        )
+        seed_key = (master_seed, deal.deal, state.round_idx, idx, salt)
+        oracle = make_oracle(view, seed_key, this_known, this_target, counter=queries)
         if is_focal and not target_live["done"]:
             target_live["value"] = int(not state.seats[designated].folded)
             target_live["done"] = True
+            if measure_instrument and not instrument["done"]:
+                hole_now = state.seats[idx].hole
+                probe = make_oracle(view, seed_key, this_known, this_target)
+                control_oracle = make_oracle(view, seed_key, (), -1)
+                instrument["informed"] = probe.equity(hole_now, view.board, view.n_live - 1)
+                instrument["control"] = control_oracle.equity(hole_now, view.board, view.n_live - 1)
+                instrument["done"] = True
         action = policies[idx].act(observe(state, idx), oracle)
         if is_focal:
             key = state_key(view, state.seats[idx].hole, state.num_opponents(idx))
@@ -142,6 +151,9 @@ def play_arm(
         focal_slots=slots,
         target_live=target_live["value"],
         snapshots=snapshots,
+        n_queries=queries[0],
+        equity_informed=instrument["informed"],
+        equity_control=instrument["control"],
     )
 
 

@@ -501,3 +501,120 @@ def write_manifest(path: Path, payload: dict) -> None:
     with open(path, "w", encoding="utf-8") as handle:
         json.dump(payload, handle, indent=2, sort_keys=True)
         handle.write("\n")
+
+
+def calibrate(config, master_seed: int, workers: int = 1) -> dict:
+    """Measure cost/hand on both tables over 180 deals and re-price the blocks."""
+    import time
+
+    from pokervoi.pilot import size_blocks
+    from pokervoi.runner import run_campaign as _run
+
+    started = time.perf_counter()
+    rows, _ = _run(5, workers, config, master_seed, tables=("A", "B"), with_forks=False)
+    elapsed = time.perf_counter() - started
+    hand_equivalents = sum(row["hand_equivalents"] for row in rows)
+    seconds_per_hand = elapsed / hand_equivalents
+    sizing = size_blocks(4.64, seconds_per_hand)
+    return {
+        "seconds_per_hand": seconds_per_hand,
+        "hand_equivalents": hand_equivalents,
+        "elapsed_seconds": elapsed,
+        "n_blocks": sizing.n_blocks,
+        "projected_minutes": sizing.projected_minutes,
+        "underpowered": sizing.underpowered,
+        "resolution_bb": sizing.resolution_bb,
+    }
+
+
+def audit_mc(config, master_seed: int, n_deals: int, iterations=(1600, 200)) -> dict:
+    """MC-fidelity audit on ~1 % of deals against the 400-iteration base."""
+    from pokervoi.belief import set_mc_iterations
+    from pokervoi.design import make_deal
+    from pokervoi.runner import play_arm
+
+    ids = [d for d in range(n_deals) if d % 100 == 0]
+    totals = {str(it): [0, 0] for it in iterations}
+    d400, d_slow = [], []
+    threshold = 0.99
+    pilot_meta = Path("artifacts") / "summaries" / "pilot.json"
+    if pilot_meta.is_file():
+        from pokervoi.pilot import audit_threshold
+        threshold = audit_threshold(json.loads(pilot_meta.read_text(encoding="utf-8"))["pilot_agreement"])
+    for deal_id in ids:
+        deal = make_deal(deal_id, master_seed)
+        fast = {}
+        for arm in ("k0", "k1a", "k1b", "k2"):
+            set_mc_iterations(400)
+            fast[arm] = play_arm(deal, "A", arm, config, master_seed)
+        for arm in ("k0", "k1a", "k1b", "k2"):
+            for it in iterations:
+                set_mc_iterations(it)
+                slow = play_arm(deal, "A", arm, config, master_seed)
+                c, d = slot_counts(slow.focal_slots, fast[arm].focal_slots)
+                totals[str(it)][0] += c
+                totals[str(it)][1] += d
+        focal = deal.focal_seat
+        d400.append(fast["k2"].result.stacks_after[focal] - fast["k0"].result.stacks_after[focal])
+        set_mc_iterations(iterations[0])
+        slow2 = play_arm(deal, "A", "k2", config, master_seed)
+        slow0 = play_arm(deal, "A", "k0", config, master_seed)
+        d_slow.append(slow2.result.stacks_after[focal] - slow0.result.stacks_after[focal])
+    set_mc_iterations(config.mc_iterations)
+    agreement = {key: (comp - chg) / comp if comp else 0.0
+                 for key, (comp, chg) in totals.items()}
+    primary = str(iterations[0])
+    return {
+        "status": "run",
+        "deals": len(ids),
+        f"agreement_{primary}": agreement[primary],
+        **{f"agreement_{key}": value for key, value in agreement.items()},
+        "threshold": threshold,
+        "pass": bool(agreement[primary] >= threshold),
+        "delta_2_0_400": float(np.mean(d400)) if d400 else 0.0,
+        f"delta_2_0_{primary}": float(np.mean(d_slow)) if d_slow else 0.0,
+    }
+
+
+def ablation(config, master_seed: int, deals: int = 180, tables=("A",)) -> dict:
+    """R6: the two inherited semi-bluff branches on versus off."""
+    from pokervoi.design import make_deal
+    from pokervoi.policies import set_ablate_semi_bluffs
+    from pokervoi.runner import run_deal
+
+    def delta_2_0(blocks):
+        flat = [row for block in blocks for row in block]
+        k2 = {r["deal"]: r["net_bb"] for r in flat if r["arm"] == "k2"}
+        k0 = {r["deal"]: r["net_bb"] for r in flat if r["arm"] == "k0"}
+        common = sorted(set(k2) & set(k0))
+        return float(np.mean([k2[d] - k0[d] for d in common])) if common else 0.0
+
+    base = [run_deal(make_deal(d, master_seed), config, master_seed, tables=tables)[0]
+            for d in range(deals)]
+    set_ablate_semi_bluffs(True)
+    try:
+        off = [run_deal(make_deal(d, master_seed), config, master_seed, tables=tables)[0]
+               for d in range(deals)]
+    finally:
+        set_ablate_semi_bluffs(False)
+    return {"delta_with": delta_2_0(base), "delta_without": delta_2_0(off), "deals": deals}
+
+
+def r7_rows(rows, styles) -> list[dict]:
+    """Report Delta(2-0) split by whether the designated seat was live."""
+    out = []
+    for style_row in styles:
+        style = style_row["style"]
+        k2 = {(r["deal"], r["target_live"]): r["net_bb"] for r in rows
+              if r["table"] == "A" and r["arm"] == "k2" and r["focal_style"] == style}
+        k0 = {r["deal"]: r["net_bb"] for r in rows
+              if r["table"] == "A" and r["arm"] == "k0" and r["focal_style"] == style}
+        for live in (1, 0):
+            values = [v - k0[d] for (d, flag), v in k2.items() if flag == live and d in k0]
+            if values:
+                out.append({
+                    "check": "R7", "style": style, "value": float(np.mean(values)),
+                    "ci_lo": "", "ci_hi": "", "agree": "descriptive",
+                    "detail": f"target_live={live}, n={len(values)}",
+                })
+    return out

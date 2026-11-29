@@ -255,6 +255,7 @@ def make_oracle(
     seed_key: tuple[int, int, int, int, int],
     known: tuple[int, ...] = (),
     target: int = -1,
+    counter: list | None = None,
 ) -> EquityOracle:
     """Return a sealed oracle for one decision.
 
@@ -270,6 +271,8 @@ def make_oracle(
         __slots__ = ()
 
         def equity(self, hole, board, n_opp: int) -> float:
+            if counter is not None:
+                counter[0] += 1
             key = state_key(public, hole, n_opp)
             rng = np.random.default_rng(subseed(master_seed, 3, deal, street, seat, key, salt))
             # A placebo reveal is a card the focal seat already holds: the
