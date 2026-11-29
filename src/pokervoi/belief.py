@@ -25,6 +25,7 @@ from typing import Protocol
 import numpy as np
 
 from pokervoi.cards import card_id  # noqa: F401  (kept for the public surface)
+from pokervoi.actions import ALLIN, BET, CALL, CHECK, FOLD, RAISE
 from pokervoi.equity import (
     calc_equity,
     cards_left,
@@ -93,6 +94,47 @@ class PublicView:
     legal: frozenset[str]
     min_raise_to: int
     max_raise_to: int
+
+    @classmethod
+    def of(cls, state, seat: int) -> "PublicView":
+        """Project a ``GameState`` onto the public fields for ``seat``.
+
+        The hole cards of every seat (including the actor's) are absent by
+        construction: the actor supplies its own two cards to the oracle, and
+        no other card is representable in this type.
+        """
+        from pokervoi.game import max_raise_amount  # local import: keep modules acyclic
+
+        owed = state.to_call(seat)
+        own = state.round_bets.get(seat, 0)
+        stack = state.seats[seat].stack
+        legal = {FOLD, ALLIN}
+        if owed == 0:
+            legal.add(CHECK)
+            if state.can_raise():
+                legal.add(BET)
+        else:
+            legal.add(CALL)
+            if state.can_raise():
+                legal.add(RAISE)
+        min_raise_to = own + owed + state.last_full_raise if owed > 0 else state.config.min_bet
+        max_raise_to = min(own + stack, max_raise_amount(state, seat))
+        return cls(
+            board=tuple(int(c) for c in state.board),
+            street=state.round_idx,
+            pot=state.pot + sum(state.round_bets.values()),
+            to_call=owed,
+            own_commitment=own,
+            stacks=tuple(s.stack for s in state.seats),
+            live=tuple(not s.folded for s in state.seats),
+            seat=seat,
+            button=state.dealer_pos,
+            n_live=sum(1 for s in state.seats if not s.folded),
+            history=tuple(state.history),
+            legal=frozenset(legal),
+            min_raise_to=min_raise_to,
+            max_raise_to=max_raise_to,
+        )
 
 
 class EquityOracle:
