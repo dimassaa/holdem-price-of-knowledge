@@ -98,7 +98,11 @@ def main() -> int:
                 file=sys.stderr,
             )
             return 2
-        design = Design(n_blocks=calibration["n_blocks"], master_seed=args.seed,
+        # The stopping rule froze 2,700 blocks. A fast machine may not buy
+        # extra looks: only a budget reduction is permitted, never an increase.
+        chosen = min(2700, calibration["n_blocks"])
+        timings["calibration"]["n_blocks_chosen"] = chosen
+        design = Design(n_blocks=chosen, master_seed=args.seed,
                         tables=tables, placebo=True)
 
     started = time.perf_counter()

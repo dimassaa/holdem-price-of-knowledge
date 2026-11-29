@@ -2,7 +2,7 @@
 
 import math
 
-from pokervoi.campaign import ablation, audit_mc
+from pokervoi.campaign import ablation, audit_mc, calibrate
 from pokervoi.config import Config
 from pokervoi.sessions import run_sessions
 
@@ -35,3 +35,11 @@ def test_ablation_small_runs():
     assert math.isfinite(out["delta_with"])
     assert -100 <= out["delta_with"] <= 100
     assert -100 <= out["delta_without"] <= 100
+
+
+def test_calibration_projects_within_budget():
+    out = calibrate(Config(mc_iterations=40), 20261129, workers=1)
+    assert out["hand_equivalents"] > 0
+    assert out["seconds_per_hand"] > 0
+    assert 0 < out["n_blocks"] < 100_000
+    assert out["projected_minutes"] <= 45.0
