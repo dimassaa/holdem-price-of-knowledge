@@ -4,7 +4,7 @@ PY := .venv/bin/python
 export MPLBACKEND := Agg
 
 setup:
-	uv venv --python 3.12 .venv
+	uv venv --python 3.12 --clear .venv
 	uv pip install --python $(PY) -e ".[dev]"
 
 test:

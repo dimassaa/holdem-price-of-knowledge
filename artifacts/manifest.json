@@ -36,7 +36,7 @@
       "A"
     ]
   },
-  "git_sha": "471c001fdeb2bb125d6cf14289b470b1f52d132f",
+  "git_sha": "e485c4dc8f4228af07abfa5e8766206d9510c5c4",
   "hand_equivalents": 900.0,
   "master_seed": 20261129,
   "mode": "smoke",
@@ -47,13 +47,13 @@
   "python": "3.12.14",
   "resamples": 2000,
   "rows": 900,
-  "seconds_per_hand": 0.01728869871222211,
+  "seconds_per_hand": 0.017567283430000014,
   "smoke": true,
   "tables": [
     "A"
   ],
   "timings": {
-    "analysis_seconds": 2.6640947339999457,
-    "campaign_seconds": 15.559828840999899
+    "analysis_seconds": 2.7187709000002087,
+    "campaign_seconds": 15.810555087000012
   }
 }
