@@ -1,0 +1,12 @@
+check,style,value,ci_lo,ci_hi,agree,detail
+R1,Adaptive,0,0,0,1,even_blocks_full=0
+R1,Aggressive,0,0,0,1,even_blocks_full=0
+R1,Loose,0,0,0,1,even_blocks_full=0
+R1,Mathematician,0,0,0,1,even_blocks_full=0
+R1,Passive,0,0,0,1,even_blocks_full=0
+R1,Tight,0,0,0,1,even_blocks_full=0
+R3,all,,,,not_run,requires the 1,600-iteration audit (full mode)
+R4,all,,,,not_run,mis-specified-belief upper bound deferred; see IMPROVEMENTS.md
+R5,all,,,,not_run,requires the 200-iteration audit (full mode)
+R6,all,,,,not_run,semi-bluff ablation runs in full mode
+R7,all,,,,not_run,target_live split runs in full mode

@@ -1,0 +1,8 @@
+scope,estimate_bb,se,ci_lo,ci_hi,rate,rate_ci_lo,rate_ci_hi,p_lo,p_hi,margin,equivalent,n_deals
+Adaptive,0,0,0,0,0,0,0,0,0,0.06,1,2
+Aggressive,0,0,0,0,0,0,0,0,0,0.06,1,2
+Loose,0,0,0,0,0,0,0,0,0,0.06,1,2
+Mathematician,0,0,0,0,0.1428571429,0,1,0,0,0.06,1,2
+Passive,0,0,0,0,0,0,0,0,0,0.06,1,2
+Tight,0,0,0,0,0,0,0,0,0,0.06,1,2
+all,0,0,0,0,0.04545454545,0,0.1666666667,0,0,0.06,1,12

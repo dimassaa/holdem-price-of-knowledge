@@ -1,0 +1,35 @@
+{
+  "sha256_deals_12": "4272abf60a5e7a9726f92840861080624b5cc48a169758c03b47fc8ee0a02620",
+  "styles": {
+    "Adaptive": {
+      "delta_1_0_bb": 0.0,
+      "delta_2_1_bb": 0.0,
+      "eta_bb": 0.0
+    },
+    "Aggressive": {
+      "delta_1_0_bb": 0.0,
+      "delta_2_1_bb": 0.0,
+      "eta_bb": 0.0
+    },
+    "Loose": {
+      "delta_1_0_bb": 0.0,
+      "delta_2_1_bb": 0.0,
+      "eta_bb": 0.0
+    },
+    "Mathematician": {
+      "delta_1_0_bb": 0.0,
+      "delta_2_1_bb": 0.0,
+      "eta_bb": 0.0
+    },
+    "Passive": {
+      "delta_1_0_bb": 0.0,
+      "delta_2_1_bb": 0.0,
+      "eta_bb": 0.0
+    },
+    "Tight": {
+      "delta_1_0_bb": 0.0,
+      "delta_2_1_bb": 0.0,
+      "eta_bb": 0.0
+    }
+  }
+}

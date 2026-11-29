@@ -1,0 +1,7 @@
+style,eta_bb,eta_ci_lo,eta_ci_hi,delta_1_0_bb,delta_1_0_ci_lo,delta_1_0_ci_hi,delta_2_1_bb,delta_2_1_ci_lo,delta_2_1_ci_hi,decision_change_rate,rate_ci_lo,rate_ci_hi,informative,n_deals
+Adaptive,0,0,0,0,0,0,0,0,0,0,0,0,0,2
+Aggressive,0,0,0,0,0,0,0,0,0,0,0,0,0,2
+Loose,0,0,0,0,0,0,0,0,0,0,0,0,0,2
+Mathematician,0,0,0,0,0,0,0,0,0,0,0,0,0,2
+Passive,0,0,0,0,0,0,0,0,0,0,0,0,0,2
+Tight,0,0,0,0,0,0,0,0,0,0,0,0,0,2

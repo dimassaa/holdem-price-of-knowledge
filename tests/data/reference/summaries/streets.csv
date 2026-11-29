@@ -1,0 +1,7 @@
+street,style,population,n_deals,estimate_bb,se,ci_lo,ci_hi
+0,Mathematician,common,1,0,0,0,0
+0,Mathematician,nested,2,0,0,0,0
+1,Mathematician,common,1,0,0,0,0
+2,Mathematician,common,1,0,0,0,0
+3,Mathematician,common,1,0,0,0,0
+slope,Mathematician,common,1,0,0,0,0
