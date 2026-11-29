@@ -1,0 +1,58 @@
+{
+  "commands": [
+    "/home/dimass/opencode/29/repos/holdem-price-of-knowledge/.venv/bin/python scripts/run_campaign.py --smoke --workers 1 --out artifacts/smoke"
+  ],
+  "config": {
+    "bb": 2,
+    "initial_stack": 200,
+    "max_aggressions": 4,
+    "mc_iterations": 400,
+    "min_bet": 2,
+    "num_players": 6,
+    "sb": 1
+  },
+  "config_digest": "49d041c51fe71a2e",
+  "design": {
+    "arms": [
+      "k0",
+      "k1a",
+      "k1b",
+      "k2",
+      "placebo"
+    ],
+    "audit_fraction": 0.01,
+    "bootstrap_resamples": 10000,
+    "contract": "v2-leak-closed",
+    "master_seed": 20261129,
+    "n_blocks": 5,
+    "placebo": true,
+    "reveal_streets": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "tables": [
+      "A"
+    ]
+  },
+  "git_sha": "ea2e15c3188276d4ff9f68157fefb5a404aa0ef4",
+  "hand_equivalents": 900.0,
+  "master_seed": 20261129,
+  "mode": "smoke",
+  "n_blocks": 5,
+  "numpy": "2.5.5",
+  "prereg_commit": "424e8484d02e38f27cd489429e464b460cbbb536",
+  "python": "3.12.14",
+  "resamples": 2000,
+  "rows": 900,
+  "seconds_per_hand": 0.031426266027777705,
+  "smoke": true,
+  "tables": [
+    "A"
+  ],
+  "timings": {
+    "analysis_seconds": 2.7756115530000898,
+    "campaign_seconds": 28.283639424999933
+  }
+}

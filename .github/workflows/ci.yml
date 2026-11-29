@@ -20,5 +20,7 @@ jobs:
         run: .venv/bin/python -m pytest -q -m "not slow"
       - name: Small verification campaign
         run: .venv/bin/python scripts/run_campaign.py --blocks 5 --workers 1 --tables A --out artifacts/ci/
+      - name: Independent recompute of the small campaign
+        run: .venv/bin/python -m pokervoi.verify --out artifacts/ci
       - name: Browser is self-contained
         run: .venv/bin/python scripts/build_explorer.py --check

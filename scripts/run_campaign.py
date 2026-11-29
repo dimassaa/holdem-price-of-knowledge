@@ -132,7 +132,8 @@ def main() -> int:
             "value": bundle.audit["delta_2_0_1600"],
             "ci_lo": bundle.audit["delta_2_0_400"], "ci_hi": "",
             "agree": int(abs(bundle.audit["delta_2_0_1600"]
-                             - bundle.audit["delta_2_0_400"]) <= 0.5 * 0.0292),
+                             - bundle.audit["delta_2_0_400"])
+                         <= 0.5 * bundle.audit["se_400"]),
             "detail": "1600 vs 400 iterations on the 1 % audit",
         })
         bundle.robustness.append({

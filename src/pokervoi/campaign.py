@@ -572,6 +572,7 @@ def audit_mc(config, master_seed: int, n_deals: int, iterations=(1600, 200)) -> 
         "threshold": threshold,
         "pass": bool(agreement[primary] >= threshold),
         "delta_2_0_400": float(np.mean(d400)) if d400 else 0.0,
+        "se_400": float(np.std(d400, ddof=1) / math.sqrt(len(d400))) if len(d400) > 1 else 0.0,
         f"delta_2_0_{primary}": float(np.mean(d_slow)) if d_slow else 0.0,
     }
 
