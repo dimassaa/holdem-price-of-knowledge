@@ -1,0 +1,1835 @@
+{
+ "equity_curve": {
+  "k0": [
+   0.8938,
+   0.8125,
+   0.6388,
+   0.6138,
+   0.5038
+  ],
+  "k1": [
+   0.9425,
+   0.8438,
+   0.7025,
+   0.71,
+   0.5288
+  ],
+  "k2": [
+   0.965,
+   0.865,
+   0.7525,
+   0.69,
+   0.5687
+  ],
+  "n_opp": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ]
+ },
+ "note": "precomputed cells; no campaign result",
+ "palette": "Okabe-Ito",
+ "scenarios": [
+  {
+   "board": [
+    46,
+    23,
+    0
+   ],
+   "hole": [
+    48,
+    49
+   ],
+   "k": {
+    "k0": {
+     "Adaptive": {
+      "action": "raise",
+      "amount": 79,
+      "equity": 0.5038,
+      "pot_odds": 0.25,
+      "threshold": 0.2625
+     },
+     "Aggressive": {
+      "action": "raise",
+      "amount": 79,
+      "equity": 0.5038,
+      "pot_odds": 0.25,
+      "threshold": 0.2625
+     },
+     "Loose": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.5038,
+      "pot_odds": 0.25,
+      "threshold": 0.225
+     },
+     "Mathematician": {
+      "action": "raise",
+      "amount": 79,
+      "equity": 0.5038,
+      "pot_odds": 0.25,
+      "threshold": 0.25
+     },
+     "Passive": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.5038,
+      "pot_odds": 0.25,
+      "threshold": 0.25
+     },
+     "Tight": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.5038,
+      "pot_odds": 0.25,
+      "threshold": 0.2875
+     }
+    },
+    "k1": {
+     "Adaptive": {
+      "action": "raise",
+      "amount": 79,
+      "equity": 0.5288,
+      "pot_odds": 0.25,
+      "threshold": 0.2625
+     },
+     "Aggressive": {
+      "action": "raise",
+      "amount": 79,
+      "equity": 0.5288,
+      "pot_odds": 0.25,
+      "threshold": 0.2625
+     },
+     "Loose": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.5288,
+      "pot_odds": 0.25,
+      "threshold": 0.225
+     },
+     "Mathematician": {
+      "action": "raise",
+      "amount": 79,
+      "equity": 0.5288,
+      "pot_odds": 0.25,
+      "threshold": 0.25
+     },
+     "Passive": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.5288,
+      "pot_odds": 0.25,
+      "threshold": 0.25
+     },
+     "Tight": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.5288,
+      "pot_odds": 0.25,
+      "threshold": 0.2875
+     }
+    },
+    "k2": {
+     "Adaptive": {
+      "action": "raise",
+      "amount": 79,
+      "equity": 0.5687,
+      "pot_odds": 0.25,
+      "threshold": 0.2625
+     },
+     "Aggressive": {
+      "action": "raise",
+      "amount": 79,
+      "equity": 0.5687,
+      "pot_odds": 0.25,
+      "threshold": 0.2625
+     },
+     "Loose": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.5687,
+      "pot_odds": 0.25,
+      "threshold": 0.225
+     },
+     "Mathematician": {
+      "action": "raise",
+      "amount": 79,
+      "equity": 0.5687,
+      "pot_odds": 0.25,
+      "threshold": 0.25
+     },
+     "Passive": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.5687,
+      "pot_odds": 0.25,
+      "threshold": 0.25
+     },
+     "Tight": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.5687,
+      "pot_odds": 0.25,
+      "threshold": 0.2875
+     }
+    }
+   },
+   "known": [
+    40,
+    29
+   ],
+   "name": "Aces on a dry king-high flop"
+  },
+  {
+   "board": [
+    46,
+    23,
+    0
+   ],
+   "hole": [
+    44,
+    29
+   ],
+   "k": {
+    "k0": {
+     "Adaptive": {
+      "action": "raise",
+      "amount": 79,
+      "equity": 0.4575,
+      "pot_odds": 0.25,
+      "threshold": 0.2625
+     },
+     "Aggressive": {
+      "action": "raise",
+      "amount": 79,
+      "equity": 0.4575,
+      "pot_odds": 0.25,
+      "threshold": 0.2625
+     },
+     "Loose": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.4575,
+      "pot_odds": 0.25,
+      "threshold": 0.225
+     },
+     "Mathematician": {
+      "action": "raise",
+      "amount": 79,
+      "equity": 0.4575,
+      "pot_odds": 0.25,
+      "threshold": 0.25
+     },
+     "Passive": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.4575,
+      "pot_odds": 0.25,
+      "threshold": 0.25
+     },
+     "Tight": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.4575,
+      "pot_odds": 0.25,
+      "threshold": 0.2875
+     }
+    },
+    "k1": {
+     "Adaptive": {
+      "action": "raise",
+      "amount": 79,
+      "equity": 0.5012,
+      "pot_odds": 0.25,
+      "threshold": 0.2625
+     },
+     "Aggressive": {
+      "action": "raise",
+      "amount": 79,
+      "equity": 0.5012,
+      "pot_odds": 0.25,
+      "threshold": 0.2625
+     },
+     "Loose": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.5012,
+      "pot_odds": 0.25,
+      "threshold": 0.225
+     },
+     "Mathematician": {
+      "action": "raise",
+      "amount": 79,
+      "equity": 0.5012,
+      "pot_odds": 0.25,
+      "threshold": 0.25
+     },
+     "Passive": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.5012,
+      "pot_odds": 0.25,
+      "threshold": 0.25
+     },
+     "Tight": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.5012,
+      "pot_odds": 0.25,
+      "threshold": 0.2875
+     }
+    },
+    "k2": {
+     "Adaptive": {
+      "action": "raise",
+      "amount": 79,
+      "equity": 0.5175,
+      "pot_odds": 0.25,
+      "threshold": 0.2625
+     },
+     "Aggressive": {
+      "action": "raise",
+      "amount": 79,
+      "equity": 0.5175,
+      "pot_odds": 0.25,
+      "threshold": 0.2625
+     },
+     "Loose": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.5175,
+      "pot_odds": 0.25,
+      "threshold": 0.225
+     },
+     "Mathematician": {
+      "action": "raise",
+      "amount": 79,
+      "equity": 0.5175,
+      "pot_odds": 0.25,
+      "threshold": 0.25
+     },
+     "Passive": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.5175,
+      "pot_odds": 0.25,
+      "threshold": 0.25
+     },
+     "Tight": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.5175,
+      "pot_odds": 0.25,
+      "threshold": 0.2875
+     }
+    }
+   },
+   "known": [
+    40,
+    38
+   ],
+   "name": "Top pair, weak kicker"
+  },
+  {
+   "board": [
+    44,
+    20,
+    1
+   ],
+   "hole": [
+    48,
+    36
+   ],
+   "k": {
+    "k0": {
+     "Adaptive": {
+      "action": "raise",
+      "amount": 79,
+      "equity": 0.4163,
+      "pot_odds": 0.25,
+      "threshold": 0.2625
+     },
+     "Aggressive": {
+      "action": "raise",
+      "amount": 79,
+      "equity": 0.4163,
+      "pot_odds": 0.25,
+      "threshold": 0.2625
+     },
+     "Loose": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.4163,
+      "pot_odds": 0.25,
+      "threshold": 0.225
+     },
+     "Mathematician": {
+      "action": "raise",
+      "amount": 79,
+      "equity": 0.4163,
+      "pot_odds": 0.25,
+      "threshold": 0.25
+     },
+     "Passive": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.4163,
+      "pot_odds": 0.25,
+      "threshold": 0.25
+     },
+     "Tight": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.4163,
+      "pot_odds": 0.25,
+      "threshold": 0.2875
+     }
+    },
+    "k1": {
+     "Adaptive": {
+      "action": "raise",
+      "amount": 79,
+      "equity": 0.4587,
+      "pot_odds": 0.25,
+      "threshold": 0.2625
+     },
+     "Aggressive": {
+      "action": "raise",
+      "amount": 79,
+      "equity": 0.4587,
+      "pot_odds": 0.25,
+      "threshold": 0.2625
+     },
+     "Loose": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.4587,
+      "pot_odds": 0.25,
+      "threshold": 0.225
+     },
+     "Mathematician": {
+      "action": "raise",
+      "amount": 79,
+      "equity": 0.4587,
+      "pot_odds": 0.25,
+      "threshold": 0.25
+     },
+     "Passive": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.4587,
+      "pot_odds": 0.25,
+      "threshold": 0.25
+     },
+     "Tight": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.4587,
+      "pot_odds": 0.25,
+      "threshold": 0.2875
+     }
+    },
+    "k2": {
+     "Adaptive": {
+      "action": "raise",
+      "amount": 79,
+      "equity": 0.43,
+      "pot_odds": 0.25,
+      "threshold": 0.2625
+     },
+     "Aggressive": {
+      "action": "raise",
+      "amount": 79,
+      "equity": 0.43,
+      "pot_odds": 0.25,
+      "threshold": 0.2625
+     },
+     "Loose": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.43,
+      "pot_odds": 0.25,
+      "threshold": 0.225
+     },
+     "Mathematician": {
+      "action": "raise",
+      "amount": 79,
+      "equity": 0.43,
+      "pot_odds": 0.25,
+      "threshold": 0.25
+     },
+     "Passive": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.43,
+      "pot_odds": 0.25,
+      "threshold": 0.25
+     },
+     "Tight": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.43,
+      "pot_odds": 0.25,
+      "threshold": 0.2875
+     }
+    }
+   },
+   "known": [
+    40,
+    29
+   ],
+   "name": "Flush draw, no pair"
+  },
+  {
+   "board": [
+    46,
+    23,
+    16
+   ],
+   "hole": [
+    29,
+    27
+   ],
+   "k": {
+    "k0": {
+     "Adaptive": {
+      "action": "raise",
+      "amount": 79,
+      "equity": 0.3187,
+      "pot_odds": 0.25,
+      "threshold": 0.2625
+     },
+     "Aggressive": {
+      "action": "raise",
+      "amount": 79,
+      "equity": 0.3187,
+      "pot_odds": 0.25,
+      "threshold": 0.2625
+     },
+     "Loose": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.3187,
+      "pot_odds": 0.25,
+      "threshold": 0.225
+     },
+     "Mathematician": {
+      "action": "raise",
+      "amount": 79,
+      "equity": 0.3187,
+      "pot_odds": 0.25,
+      "threshold": 0.25
+     },
+     "Passive": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.3187,
+      "pot_odds": 0.25,
+      "threshold": 0.25
+     },
+     "Tight": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.3187,
+      "pot_odds": 0.25,
+      "threshold": 0.2875
+     }
+    },
+    "k1": {
+     "Adaptive": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.295,
+      "pot_odds": 0.25,
+      "threshold": 0.2625
+     },
+     "Aggressive": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.295,
+      "pot_odds": 0.25,
+      "threshold": 0.2625
+     },
+     "Loose": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.295,
+      "pot_odds": 0.25,
+      "threshold": 0.225
+     },
+     "Mathematician": {
+      "action": "raise",
+      "amount": 79,
+      "equity": 0.295,
+      "pot_odds": 0.25,
+      "threshold": 0.25
+     },
+     "Passive": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.295,
+      "pot_odds": 0.25,
+      "threshold": 0.25
+     },
+     "Tight": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.295,
+      "pot_odds": 0.25,
+      "threshold": 0.2875
+     }
+    },
+    "k2": {
+     "Adaptive": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.3137,
+      "pot_odds": 0.25,
+      "threshold": 0.2625
+     },
+     "Aggressive": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.3137,
+      "pot_odds": 0.25,
+      "threshold": 0.2625
+     },
+     "Loose": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.3137,
+      "pot_odds": 0.25,
+      "threshold": 0.225
+     },
+     "Mathematician": {
+      "action": "raise",
+      "amount": 79,
+      "equity": 0.3137,
+      "pot_odds": 0.25,
+      "threshold": 0.25
+     },
+     "Passive": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.3137,
+      "pot_odds": 0.25,
+      "threshold": 0.25
+     },
+     "Tight": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.3137,
+      "pot_odds": 0.25,
+      "threshold": 0.2875
+     }
+    }
+   },
+   "known": [
+    40,
+    38
+   ],
+   "name": "Open-ended straight draw"
+  },
+  {
+   "board": [
+    46,
+    35,
+    20
+   ],
+   "hole": [
+    49,
+    43
+   ],
+   "k": {
+    "k0": {
+     "Adaptive": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.2612,
+      "pot_odds": 0.25,
+      "threshold": 0.2625
+     },
+     "Aggressive": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.2612,
+      "pot_odds": 0.25,
+      "threshold": 0.2625
+     },
+     "Loose": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.2612,
+      "pot_odds": 0.25,
+      "threshold": 0.225
+     },
+     "Mathematician": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.2612,
+      "pot_odds": 0.25,
+      "threshold": 0.25
+     },
+     "Passive": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.2612,
+      "pot_odds": 0.25,
+      "threshold": 0.25
+     },
+     "Tight": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.2612,
+      "pot_odds": 0.25,
+      "threshold": 0.2875
+     }
+    },
+    "k1": {
+     "Adaptive": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.25,
+      "pot_odds": 0.25,
+      "threshold": 0.2625
+     },
+     "Aggressive": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.25,
+      "pot_odds": 0.25,
+      "threshold": 0.2625
+     },
+     "Loose": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.25,
+      "pot_odds": 0.25,
+      "threshold": 0.225
+     },
+     "Mathematician": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.25,
+      "pot_odds": 0.25,
+      "threshold": 0.25
+     },
+     "Passive": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.25,
+      "pot_odds": 0.25,
+      "threshold": 0.25
+     },
+     "Tight": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.25,
+      "pot_odds": 0.25,
+      "threshold": 0.2875
+     }
+    },
+    "k2": {
+     "Adaptive": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.29,
+      "pot_odds": 0.25,
+      "threshold": 0.2625
+     },
+     "Aggressive": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.29,
+      "pot_odds": 0.25,
+      "threshold": 0.2625
+     },
+     "Loose": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.29,
+      "pot_odds": 0.25,
+      "threshold": 0.225
+     },
+     "Mathematician": {
+      "action": "raise",
+      "amount": 79,
+      "equity": 0.29,
+      "pot_odds": 0.25,
+      "threshold": 0.25
+     },
+     "Passive": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.29,
+      "pot_odds": 0.25,
+      "threshold": 0.25
+     },
+     "Tight": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.29,
+      "pot_odds": 0.25,
+      "threshold": 0.2875
+     }
+    }
+   },
+   "known": [
+    40,
+    29
+   ],
+   "name": "Gutshot and overcards"
+  },
+  {
+   "board": [
+    22,
+    46,
+    0
+   ],
+   "hole": [
+    20,
+    21
+   ],
+   "k": {
+    "k0": {
+     "Adaptive": {
+      "action": "raise",
+      "amount": 79,
+      "equity": 0.8163,
+      "pot_odds": 0.25,
+      "threshold": 0.2625
+     },
+     "Aggressive": {
+      "action": "raise",
+      "amount": 79,
+      "equity": 0.8163,
+      "pot_odds": 0.25,
+      "threshold": 0.2625
+     },
+     "Loose": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.8163,
+      "pot_odds": 0.25,
+      "threshold": 0.225
+     },
+     "Mathematician": {
+      "action": "raise",
+      "amount": 79,
+      "equity": 0.8163,
+      "pot_odds": 0.25,
+      "threshold": 0.25
+     },
+     "Passive": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.8163,
+      "pot_odds": 0.25,
+      "threshold": 0.25
+     },
+     "Tight": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.8163,
+      "pot_odds": 0.25,
+      "threshold": 0.2875
+     }
+    },
+    "k1": {
+     "Adaptive": {
+      "action": "raise",
+      "amount": 79,
+      "equity": 0.8175,
+      "pot_odds": 0.25,
+      "threshold": 0.2625
+     },
+     "Aggressive": {
+      "action": "raise",
+      "amount": 79,
+      "equity": 0.8175,
+      "pot_odds": 0.25,
+      "threshold": 0.2625
+     },
+     "Loose": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.8175,
+      "pot_odds": 0.25,
+      "threshold": 0.225
+     },
+     "Mathematician": {
+      "action": "raise",
+      "amount": 79,
+      "equity": 0.8175,
+      "pot_odds": 0.25,
+      "threshold": 0.25
+     },
+     "Passive": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.8175,
+      "pot_odds": 0.25,
+      "threshold": 0.25
+     },
+     "Tight": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.8175,
+      "pot_odds": 0.25,
+      "threshold": 0.2875
+     }
+    },
+    "k2": {
+     "Adaptive": {
+      "action": "raise",
+      "amount": 79,
+      "equity": 0.8425,
+      "pot_odds": 0.25,
+      "threshold": 0.2625
+     },
+     "Aggressive": {
+      "action": "raise",
+      "amount": 79,
+      "equity": 0.8425,
+      "pot_odds": 0.25,
+      "threshold": 0.2625
+     },
+     "Loose": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.8425,
+      "pot_odds": 0.25,
+      "threshold": 0.225
+     },
+     "Mathematician": {
+      "action": "raise",
+      "amount": 79,
+      "equity": 0.8425,
+      "pot_odds": 0.25,
+      "threshold": 0.25
+     },
+     "Passive": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.8425,
+      "pot_odds": 0.25,
+      "threshold": 0.25
+     },
+     "Tight": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.8425,
+      "pot_odds": 0.25,
+      "threshold": 0.2875
+     }
+    }
+   },
+   "known": [
+    40,
+    29
+   ],
+   "name": "Set on a two-tone board"
+  },
+  {
+   "board": [
+    46,
+    40,
+    29
+   ],
+   "hole": [
+    45,
+    41
+   ],
+   "k": {
+    "k0": {
+     "Adaptive": {
+      "action": "raise",
+      "amount": 79,
+      "equity": 0.6525,
+      "pot_odds": 0.25,
+      "threshold": 0.2625
+     },
+     "Aggressive": {
+      "action": "raise",
+      "amount": 79,
+      "equity": 0.6525,
+      "pot_odds": 0.25,
+      "threshold": 0.2625
+     },
+     "Loose": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.6525,
+      "pot_odds": 0.25,
+      "threshold": 0.225
+     },
+     "Mathematician": {
+      "action": "raise",
+      "amount": 79,
+      "equity": 0.6525,
+      "pot_odds": 0.25,
+      "threshold": 0.25
+     },
+     "Passive": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.6525,
+      "pot_odds": 0.25,
+      "threshold": 0.25
+     },
+     "Tight": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.6525,
+      "pot_odds": 0.25,
+      "threshold": 0.2875
+     }
+    },
+    "k1": {
+     "Adaptive": {
+      "action": "raise",
+      "amount": 79,
+      "equity": 0.645,
+      "pot_odds": 0.25,
+      "threshold": 0.2625
+     },
+     "Aggressive": {
+      "action": "raise",
+      "amount": 79,
+      "equity": 0.645,
+      "pot_odds": 0.25,
+      "threshold": 0.2625
+     },
+     "Loose": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.645,
+      "pot_odds": 0.25,
+      "threshold": 0.225
+     },
+     "Mathematician": {
+      "action": "raise",
+      "amount": 79,
+      "equity": 0.645,
+      "pot_odds": 0.25,
+      "threshold": 0.25
+     },
+     "Passive": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.645,
+      "pot_odds": 0.25,
+      "threshold": 0.25
+     },
+     "Tight": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.645,
+      "pot_odds": 0.25,
+      "threshold": 0.2875
+     }
+    },
+    "k2": {
+     "Adaptive": {
+      "action": "raise",
+      "amount": 79,
+      "equity": 0.645,
+      "pot_odds": 0.25,
+      "threshold": 0.2625
+     },
+     "Aggressive": {
+      "action": "raise",
+      "amount": 79,
+      "equity": 0.645,
+      "pot_odds": 0.25,
+      "threshold": 0.2625
+     },
+     "Loose": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.645,
+      "pot_odds": 0.25,
+      "threshold": 0.225
+     },
+     "Mathematician": {
+      "action": "raise",
+      "amount": 79,
+      "equity": 0.645,
+      "pot_odds": 0.25,
+      "threshold": 0.25
+     },
+     "Passive": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.645,
+      "pot_odds": 0.25,
+      "threshold": 0.25
+     },
+     "Tight": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.645,
+      "pot_odds": 0.25,
+      "threshold": 0.2875
+     }
+    }
+   },
+   "known": [
+    38
+   ],
+   "name": "Two pair on a wet board"
+  },
+  {
+   "board": [
+    46,
+    35,
+    20
+   ],
+   "hole": [
+    12,
+    13
+   ],
+   "k": {
+    "k0": {
+     "Adaptive": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.065,
+      "pot_odds": 0.25,
+      "threshold": 0.2625
+     },
+     "Aggressive": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.065,
+      "pot_odds": 0.25,
+      "threshold": 0.2625
+     },
+     "Loose": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.065,
+      "pot_odds": 0.25,
+      "threshold": 0.225
+     },
+     "Mathematician": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.065,
+      "pot_odds": 0.25,
+      "threshold": 0.25
+     },
+     "Passive": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.065,
+      "pot_odds": 0.25,
+      "threshold": 0.25
+     },
+     "Tight": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.065,
+      "pot_odds": 0.25,
+      "threshold": 0.2875
+     }
+    },
+    "k1": {
+     "Adaptive": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.0875,
+      "pot_odds": 0.25,
+      "threshold": 0.2625
+     },
+     "Aggressive": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.0875,
+      "pot_odds": 0.25,
+      "threshold": 0.2625
+     },
+     "Loose": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.0875,
+      "pot_odds": 0.25,
+      "threshold": 0.225
+     },
+     "Mathematician": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.0875,
+      "pot_odds": 0.25,
+      "threshold": 0.25
+     },
+     "Passive": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.0875,
+      "pot_odds": 0.25,
+      "threshold": 0.25
+     },
+     "Tight": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.0875,
+      "pot_odds": 0.25,
+      "threshold": 0.2875
+     }
+    },
+    "k2": {
+     "Adaptive": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.0925,
+      "pot_odds": 0.25,
+      "threshold": 0.2625
+     },
+     "Aggressive": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.0925,
+      "pot_odds": 0.25,
+      "threshold": 0.2625
+     },
+     "Loose": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.0925,
+      "pot_odds": 0.25,
+      "threshold": 0.225
+     },
+     "Mathematician": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.0925,
+      "pot_odds": 0.25,
+      "threshold": 0.25
+     },
+     "Passive": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.0925,
+      "pot_odds": 0.25,
+      "threshold": 0.25
+     },
+     "Tight": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.0925,
+      "pot_odds": 0.25,
+      "threshold": 0.2875
+     }
+    }
+   },
+   "known": [
+    40,
+    29
+   ],
+   "name": "Underpair to the board"
+  },
+  {
+   "board": [
+    30,
+    23,
+    0
+   ],
+   "hole": [
+    49,
+    47
+   ],
+   "k": {
+    "k0": {
+     "Adaptive": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.155,
+      "pot_odds": 0.25,
+      "threshold": 0.2625
+     },
+     "Aggressive": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.155,
+      "pot_odds": 0.25,
+      "threshold": 0.2625
+     },
+     "Loose": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.155,
+      "pot_odds": 0.25,
+      "threshold": 0.225
+     },
+     "Mathematician": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.155,
+      "pot_odds": 0.25,
+      "threshold": 0.25
+     },
+     "Passive": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.155,
+      "pot_odds": 0.25,
+      "threshold": 0.25
+     },
+     "Tight": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.155,
+      "pot_odds": 0.25,
+      "threshold": 0.2875
+     }
+    },
+    "k1": {
+     "Adaptive": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.1462,
+      "pot_odds": 0.25,
+      "threshold": 0.2625
+     },
+     "Aggressive": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.1462,
+      "pot_odds": 0.25,
+      "threshold": 0.2625
+     },
+     "Loose": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.1462,
+      "pot_odds": 0.25,
+      "threshold": 0.225
+     },
+     "Mathematician": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.1462,
+      "pot_odds": 0.25,
+      "threshold": 0.25
+     },
+     "Passive": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.1462,
+      "pot_odds": 0.25,
+      "threshold": 0.25
+     },
+     "Tight": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.1462,
+      "pot_odds": 0.25,
+      "threshold": 0.2875
+     }
+    },
+    "k2": {
+     "Adaptive": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.1588,
+      "pot_odds": 0.25,
+      "threshold": 0.2625
+     },
+     "Aggressive": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.1588,
+      "pot_odds": 0.25,
+      "threshold": 0.2625
+     },
+     "Loose": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.1588,
+      "pot_odds": 0.25,
+      "threshold": 0.225
+     },
+     "Mathematician": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.1588,
+      "pot_odds": 0.25,
+      "threshold": 0.25
+     },
+     "Passive": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.1588,
+      "pot_odds": 0.25,
+      "threshold": 0.25
+     },
+     "Tight": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.1588,
+      "pot_odds": 0.25,
+      "threshold": 0.2875
+     }
+    }
+   },
+   "known": [
+    40,
+    29
+   ],
+   "name": "Overcards, no draw"
+  },
+  {
+   "board": [
+    46,
+    23,
+    0
+   ],
+   "hole": [
+    1,
+    51
+   ],
+   "k": {
+    "k0": {
+     "Adaptive": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.1888,
+      "pot_odds": 0.25,
+      "threshold": 0.2625
+     },
+     "Aggressive": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.1888,
+      "pot_odds": 0.25,
+      "threshold": 0.2625
+     },
+     "Loose": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.1888,
+      "pot_odds": 0.25,
+      "threshold": 0.225
+     },
+     "Mathematician": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.1888,
+      "pot_odds": 0.25,
+      "threshold": 0.25
+     },
+     "Passive": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.1888,
+      "pot_odds": 0.25,
+      "threshold": 0.25
+     },
+     "Tight": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.1888,
+      "pot_odds": 0.25,
+      "threshold": 0.2875
+     }
+    },
+    "k1": {
+     "Adaptive": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.1787,
+      "pot_odds": 0.25,
+      "threshold": 0.2625
+     },
+     "Aggressive": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.1787,
+      "pot_odds": 0.25,
+      "threshold": 0.2625
+     },
+     "Loose": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.1787,
+      "pot_odds": 0.25,
+      "threshold": 0.225
+     },
+     "Mathematician": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.1787,
+      "pot_odds": 0.25,
+      "threshold": 0.25
+     },
+     "Passive": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.1787,
+      "pot_odds": 0.25,
+      "threshold": 0.25
+     },
+     "Tight": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.1787,
+      "pot_odds": 0.25,
+      "threshold": 0.2875
+     }
+    },
+    "k2": {
+     "Adaptive": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.2137,
+      "pot_odds": 0.25,
+      "threshold": 0.2625
+     },
+     "Aggressive": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.2137,
+      "pot_odds": 0.25,
+      "threshold": 0.2625
+     },
+     "Loose": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.2137,
+      "pot_odds": 0.25,
+      "threshold": 0.225
+     },
+     "Mathematician": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.2137,
+      "pot_odds": 0.25,
+      "threshold": 0.25
+     },
+     "Passive": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.2137,
+      "pot_odds": 0.25,
+      "threshold": 0.25
+     },
+     "Tight": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.2137,
+      "pot_odds": 0.25,
+      "threshold": 0.2875
+     }
+    }
+   },
+   "known": [
+    40,
+    29
+   ],
+   "name": "Bottom pair, ace kicker"
+  },
+  {
+   "board": [
+    28,
+    29,
+    4
+   ],
+   "hole": [
+    36,
+    32
+   ],
+   "k": {
+    "k0": {
+     "Adaptive": {
+      "action": "raise",
+      "amount": 79,
+      "equity": 0.34,
+      "pot_odds": 0.25,
+      "threshold": 0.2625
+     },
+     "Aggressive": {
+      "action": "raise",
+      "amount": 79,
+      "equity": 0.34,
+      "pot_odds": 0.25,
+      "threshold": 0.2625
+     },
+     "Loose": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.34,
+      "pot_odds": 0.25,
+      "threshold": 0.225
+     },
+     "Mathematician": {
+      "action": "raise",
+      "amount": 79,
+      "equity": 0.34,
+      "pot_odds": 0.25,
+      "threshold": 0.25
+     },
+     "Passive": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.34,
+      "pot_odds": 0.25,
+      "threshold": 0.25
+     },
+     "Tight": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.34,
+      "pot_odds": 0.25,
+      "threshold": 0.2875
+     }
+    },
+    "k1": {
+     "Adaptive": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.2775,
+      "pot_odds": 0.25,
+      "threshold": 0.2625
+     },
+     "Aggressive": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.2775,
+      "pot_odds": 0.25,
+      "threshold": 0.2625
+     },
+     "Loose": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.2775,
+      "pot_odds": 0.25,
+      "threshold": 0.225
+     },
+     "Mathematician": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.2775,
+      "pot_odds": 0.25,
+      "threshold": 0.25
+     },
+     "Passive": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.2775,
+      "pot_odds": 0.25,
+      "threshold": 0.25
+     },
+     "Tight": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.2775,
+      "pot_odds": 0.25,
+      "threshold": 0.2875
+     }
+    },
+    "k2": {
+     "Adaptive": {
+      "action": "raise",
+      "amount": 79,
+      "equity": 0.3162,
+      "pot_odds": 0.25,
+      "threshold": 0.2625
+     },
+     "Aggressive": {
+      "action": "raise",
+      "amount": 79,
+      "equity": 0.3162,
+      "pot_odds": 0.25,
+      "threshold": 0.2625
+     },
+     "Loose": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.3162,
+      "pot_odds": 0.25,
+      "threshold": 0.225
+     },
+     "Mathematician": {
+      "action": "raise",
+      "amount": 79,
+      "equity": 0.3162,
+      "pot_odds": 0.25,
+      "threshold": 0.25
+     },
+     "Passive": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.3162,
+      "pot_odds": 0.25,
+      "threshold": 0.25
+     },
+     "Tight": {
+      "action": "call",
+      "amount": 40,
+      "equity": 0.3162,
+      "pot_odds": 0.25,
+      "threshold": 0.2875
+     }
+    }
+   },
+   "known": [
+    40,
+    38
+   ],
+   "name": "Combo draw on a paired board"
+  },
+  {
+   "board": [
+    28,
+    20,
+    0
+   ],
+   "hole": [
+    49,
+    15
+   ],
+   "k": {
+    "k0": {
+     "Adaptive": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.035,
+      "pot_odds": 0.25,
+      "threshold": 0.2625
+     },
+     "Aggressive": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.035,
+      "pot_odds": 0.25,
+      "threshold": 0.2625
+     },
+     "Loose": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.035,
+      "pot_odds": 0.25,
+      "threshold": 0.225
+     },
+     "Mathematician": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.035,
+      "pot_odds": 0.25,
+      "threshold": 0.25
+     },
+     "Passive": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.035,
+      "pot_odds": 0.25,
+      "threshold": 0.25
+     },
+     "Tight": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.035,
+      "pot_odds": 0.25,
+      "threshold": 0.2875
+     }
+    },
+    "k1": {
+     "Adaptive": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.0462,
+      "pot_odds": 0.25,
+      "threshold": 0.2625
+     },
+     "Aggressive": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.0462,
+      "pot_odds": 0.25,
+      "threshold": 0.2625
+     },
+     "Loose": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.0462,
+      "pot_odds": 0.25,
+      "threshold": 0.225
+     },
+     "Mathematician": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.0462,
+      "pot_odds": 0.25,
+      "threshold": 0.25
+     },
+     "Passive": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.0462,
+      "pot_odds": 0.25,
+      "threshold": 0.25
+     },
+     "Tight": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.0462,
+      "pot_odds": 0.25,
+      "threshold": 0.2875
+     }
+    },
+    "k2": {
+     "Adaptive": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.0338,
+      "pot_odds": 0.25,
+      "threshold": 0.2625
+     },
+     "Aggressive": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.0338,
+      "pot_odds": 0.25,
+      "threshold": 0.2625
+     },
+     "Loose": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.0338,
+      "pot_odds": 0.25,
+      "threshold": 0.225
+     },
+     "Mathematician": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.0338,
+      "pot_odds": 0.25,
+      "threshold": 0.25
+     },
+     "Passive": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.0338,
+      "pot_odds": 0.25,
+      "threshold": 0.25
+     },
+     "Tight": {
+      "action": "fold",
+      "amount": 0,
+      "equity": 0.0338,
+      "pot_odds": 0.25,
+      "threshold": 0.2875
+     }
+    }
+   },
+   "known": [
+    40,
+    29
+   ],
+   "name": "Air on a monotone board"
+  }
+ ]
+}
