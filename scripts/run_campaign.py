@@ -27,6 +27,7 @@ from pokervoi.campaign import (  # noqa: E402
     calibrate,
     manifest_payload,
     r7_rows,
+    summary_checksums,
     write_bundle,
     write_csv,
     write_manifest,
@@ -189,8 +190,10 @@ def main() -> int:
     log_stage("sessions", timings["sessions_seconds"])
 
     started_writes = time.perf_counter()
-    write_csv(out / "summaries" / "deals.csv", DEALS_COLUMNS, rows)
-    write_csv(out / "summaries" / "decisions.csv", DECISIONS_COLUMNS, decision_rows)
+    # The per-deal tables are gzip-only so the committed checkout stays small;
+    # write_csv pins level and mtime, making the blob reproducible.
+    write_csv(out / "summaries" / "deals.csv.gz", DEALS_COLUMNS, rows)
+    write_csv(out / "summaries" / "decisions.csv.gz", DECISIONS_COLUMNS, decision_rows)
     timings["write_seconds"] = time.perf_counter() - started_writes
     log_stage("write_rows", timings["write_seconds"], f"rows={len(rows)}")
 
@@ -252,6 +255,10 @@ def main() -> int:
             "resamples": resamples,
             "smoke": bool(args.smoke),
             "workers": workers,
+            # Traceability survives compression: the manifest pins the
+            # decompressed bytes, not the gzip container that carries them.
+            "summary_compression": {"format": "gzip", "mtime": 0, "level": 9},
+            "summary_sha256": summary_checksums(out / "summaries"),
             "preflop_table_sha256": (ROOT / "artifacts" / "preflop_equity.npz.sha256")
             .read_text(encoding="utf-8").strip()
             if (ROOT / "artifacts" / "preflop_equity.npz.sha256").is_file() else "",

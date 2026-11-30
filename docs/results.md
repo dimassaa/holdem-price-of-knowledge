@@ -33,7 +33,7 @@ given instead.
 |---|---|---|---|---|---|---|
 | E1 | Pilot variances and audit threshold | `python scripts/run_pilot.py --deals 2160 --seed 20261129` | 20261129 | 2,160 deals, 7 arms, 11,682 rows | not recorded in the artifact (Phase A log: ≈8 min) | `summaries/pilot.csv`, `pilot.json` |
 | E2 | Cost calibration | inside `make full` | 20261129 | 180 deals, both tables, 1,854.15 he | 5.59 s (1 worker) | `manifest.json` → `timings.calibration` |
-| E3 | Primary campaign | `make full` | 20261129 | 2,700 blocks, 97,200 deals, 1,190,787 rows | 394.63 s (12 workers) | `summaries/deals.csv`, `decisions.csv`, `manifest.json` |
+| E3 | Primary campaign | `make full` | 20261129 | 2,700 blocks, 97,200 deals, 1,190,787 rows | 394.63 s (12 workers) | `summaries/deals.csv.gz`, `decisions.csv.gz`, `manifest.json` |
 | E4 | Session arm | inside `make full` | 20261129 | 40 pairs × 500 hands × 2 arms = 40,000 hands | 15.33 s | `summaries/sessions.csv` (80 rows) |
 | E5 | MC audit | inside `make full` | 20261129 | 972 deals at 400 / 1,600 / 200 iterations | 49.52 s | `summaries/audit.json`, `robustness.csv` |
 | E6 | Semi-bluff ablation | inside `make full` | 20261129 | 180 deals | 7.14 s | `robustness.csv` row R6 |
@@ -55,7 +55,7 @@ be added again.
 | Calibration (180 deals, 1 worker) | 5.59 | 3.016 ms/hand; recomputed `B = 15,579`, but the frozen stopping rule caps at 2,700 |
 | Campaign (97,200 deals, 12 workers) | 394.63 | 0.397 ms/hand; 994,821.55 hand-equivalents |
 | Sessions (40 pairs × 500) | 15.33 | 80 rows |
-| Write `deals.csv` and `decisions.csv` | 13.68 | 1,190,787 + 486,000 rows |
+| Write `deals.csv.gz` and `decisions.csv.gz` | 13.68 | 1,190,787 + 486,000 rows |
 | Analysis total | 137.25 | includes the three rows below |
 | — Summaries and bootstrap | 79.60 | 10,000 resamples |
 | — MC audit (972 deals) | 49.52 | 1,600 and 200 iterations against 400 |
@@ -229,6 +229,7 @@ the upstream question and never enters the headline.
 | R3 values and bounds | `summaries/audit.json` | `delta_2_0_1600`, `delta_2_0_400`, `se_400`; bound = 0.5 × `se_400` |
 | resolution 0.135 bb/hand | `manifest.json` | `timings.calibration.resolution_bb` = 0.1351353957 |
 | preregistration commit and blob | `manifest.json` | `prereg_commit`, `prereg_blob` |
+| decompressed deal-table checksums | `manifest.json` | `summary_sha256["deals.csv.gz"]`, `summary_sha256["decisions.csv.gz"]` |
 | deals, rows, hand-equivalents, stage times | `manifest.json` | top-level counts and `timings` |
 | session aggregates | `summaries/sessions.csv` | derived by the command in §10 |
 
@@ -295,8 +296,8 @@ value is `(2.865260 + 0.841621) × 4.64 / √16,200`.
 | Artifact | Content |
 |---|---|
 | `artifacts/manifest.json` | digest, seed, versions, commands, stage timings, counts |
-| `artifacts/summaries/deals.csv` | every full play and fork, 1,190,787 rows |
-| `artifacts/summaries/decisions.csv` | comparable and changed decision slots per deal |
+| `artifacts/summaries/deals.csv.gz` | every full play and fork, 1,190,787 rows |
+| `artifacts/summaries/decisions.csv.gz` | comparable and changed decision slots per deal |
 | `artifacts/summaries/styles.csv` | per-policy η, components, rate, gate |
 | `artifacts/summaries/contrasts.csv` | every family A/C contrast with SE, CI, Holm p, n |
 | `artifacts/summaries/placebo.csv` | pooled TOST and per-policy diagnostics |
@@ -308,8 +309,18 @@ value is `(2.865260 + 0.841621) × 4.64 / √16,200`.
 | `artifacts/figures/fig01..fig07*.png` | 300 dpi figures |
 | `reports/index.html`, `reports/scenario-browser.html` | static report and browser |
 
+`deals.csv.gz` and `decisions.csv.gz` are deterministic gzip: compression level 9, `mtime = 0`
+and no stored filename, so the same rows always produce the same container. The decompressed
+payload is byte-identical to the uncompressed campaign output. `manifest.json` pins it under
+`summary_sha256`: `deals.csv.gz` is
+`58d162b95a2f25e5e4a0a52088910ea23d426fcfbbef513a40faa354096d565b` (82,470,613 bytes) and
+`decisions.csv.gz` is
+`3238bea31e39f7384a76703c84d4373db2f8a44594d2d6a9ec329af6570f5fbf` (8,712,261 bytes). The
+compressed files total 6.8 MB; a reader accepts either suffix, and `make verify` recomputes both
+hashes.
+
 Commands: `make full` regenerates the campaign chain; `make report` regenerates figures and HTML
 from the committed summaries; `make verify` recomputes estimates, family CIs, the digest, the
-figures' presence and the 1-vs-4-worker hashes without importing the analysis module. The
-verifier passes on the committed tree (`verify OK: artifacts (digest, estimates, CIs, figures,
-worker hashes)`).
+decompressed summary hashes, the figures' presence and the 1-vs-4-worker hashes without
+importing the analysis module. The verifier passes on the committed tree (`verify OK: artifacts
+(digest, estimates, CIs, summary hashes, figures, worker hashes)`).

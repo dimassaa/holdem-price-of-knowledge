@@ -51,6 +51,21 @@
   "rows": 1190787,
   "seconds_per_hand": 0.00039668747247282704,
   "smoke": false,
+  "summary_compression": {
+    "format": "gzip",
+    "level": 9,
+    "mtime": 0
+  },
+  "summary_sha256": {
+    "deals.csv.gz": {
+      "sha256": "58d162b95a2f25e5e4a0a52088910ea23d426fcfbbef513a40faa354096d565b",
+      "uncompressed_bytes": 82470613
+    },
+    "decisions.csv.gz": {
+      "sha256": "3238bea31e39f7384a76703c84d4373db2f8a44594d2d6a9ec329af6570f5fbf",
+      "uncompressed_bytes": 8712261
+    }
+  },
   "tables": [
     "A",
     "B"

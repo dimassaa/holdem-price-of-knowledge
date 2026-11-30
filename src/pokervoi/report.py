@@ -7,19 +7,17 @@ labelled as a bound, never as a result.
 """
 
 from pathlib import Path
-import csv
 import html
 import json
 
 from pokervoi.explorer import build_explorer_files
 from pokervoi.figures import build_figures, png_data_uri
+from pokervoi.summary_io import read_csv_rows, resolve
 
 
 def _read(path: Path) -> list[dict]:
-    if not path.is_file():
-        return []
-    with open(path, encoding="utf-8", newline="") as handle:
-        return list(csv.DictReader(handle))
+    """Read a summary CSV, resolving the ``.csv.gz`` sibling when present."""
+    return read_csv_rows(path)
 
 
 def _f(value, default=0.0):
@@ -205,10 +203,10 @@ This page is generated only from <code>summaries/*.csv</code>.</p>
 
 
 def _auto_out() -> Path | None:
-    full = Path("artifacts") / "summaries" / "deals.csv"
+    full = resolve(Path("artifacts") / "summaries" / "deals.csv")
     if full.is_file():
         return Path("artifacts")
-    smoke = Path("artifacts") / "smoke" / "summaries" / "deals.csv"
+    smoke = resolve(Path("artifacts") / "smoke" / "summaries" / "deals.csv")
     if smoke.is_file():
         return Path("artifacts") / "smoke"
     return None

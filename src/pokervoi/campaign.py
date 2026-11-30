@@ -26,6 +26,17 @@ from pokervoi.stats import (
     tost_equivalence,
     wilson,
 )
+from pokervoi.summary_io import (
+    decompressed_bytes,
+    decompressed_sha256,
+    resolve,
+    write_gzip_bytes,
+)
+
+# These two tables carry every deal, so they are committed gzip-only; the
+# derived tables stay plain CSV because their sizes are small and reviewers
+# read them directly.
+LARGE_TABLES = ("deals.csv", "decisions.csv")
 
 STYLES = ("Tight", "Loose", "Aggressive", "Passive", "Mathematician", "Adaptive")
 PLACEBO_MARGIN = 0.06
@@ -77,7 +88,12 @@ def fmt(value) -> str:
 
 
 def write_csv(path: Path, columns, rows) -> None:
-    """Write rows sorted by their full key tuple with fixed float formatting."""
+    """Write rows sorted by their full key tuple with fixed float formatting.
+
+    A ``.gz`` suffix writes deterministic gzip (fixed level and mtime) rather
+    than a plain file; the decompressed bytes are identical either way.
+    """
+    path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     keys = tuple(columns)
 
@@ -89,10 +105,14 @@ def write_csv(path: Path, columns, rows) -> None:
         return (1, float(value), "")
 
     ordered = sorted(rows, key=lambda r: tuple(sort_key(r.get(c, "")) for c in keys))
+    lines = [",".join(keys)]
+    lines.extend(",".join(fmt(row.get(column, "")) for column in keys) for row in ordered)
+    text = "\n".join(lines) + "\n"
+    if path.suffix == ".gz":
+        write_gzip_bytes(path, text.encode("utf-8"))
+        return
     with open(path, "w", encoding="utf-8", newline="\n") as handle:
-        handle.write(",".join(keys) + "\n")
-        for row in ordered:
-            handle.write(",".join(fmt(row.get(column, "")) for column in keys) + "\n")
+        handle.write(text)
 
 
 def _full(rows, table):
@@ -464,7 +484,8 @@ def write_bundle(bundle: SummaryBundle, out_dir, include_pilot: bool = False) ->
     """Write every summary CSV into ``out_dir``."""
     out = Path(out_dir)
     for name, (columns, rows) in bundle.tables().items():
-        write_csv(out / name, columns, rows)
+        target = out / (name + ".gz") if name in LARGE_TABLES else out / name
+        write_csv(target, columns, rows)
     with open(out / "audit.json", "w", encoding="utf-8") as handle:
         json.dump(bundle.audit or {"status": "not_run"}, handle, indent=2, sort_keys=True)
         handle.write("\n")
@@ -498,6 +519,24 @@ def manifest_payload(config, design: Design, master_seed: int, mode: str, comman
     if extra:
         payload.update(extra)
     return payload
+
+
+def summary_checksums(summary_dir) -> dict:
+    """Record each large table's decompressed SHA-256 and payload size.
+
+    Compression must not cost traceability: the manifest pins the bytes a
+    reader sees, not the gzip container that happens to hold them.
+    """
+    out = {}
+    for name in LARGE_TABLES:
+        path = resolve(Path(summary_dir) / name)
+        if not path.is_file():
+            continue
+        out[path.name] = {
+            "sha256": decompressed_sha256(path),
+            "uncompressed_bytes": len(decompressed_bytes(path)),
+        }
+    return out
 
 
 def write_manifest(path: Path, payload: dict) -> None:

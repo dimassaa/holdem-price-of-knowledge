@@ -152,9 +152,15 @@ projected minutes. It never truncates n silently.
 
 Seeds flow from one master seed; rows are sorted by `(deal, table, arm)`;
 floats are written with `f"{x:.10g}"`; figures are saved with
-`metadata={"Software": None, "Creation Time": None}`. A test runs three deals
-at 1 and 4 workers and compares the serialised bytes, and `make verify`
-recomputes the estimates and family CIs with independent code.
+`metadata={"Software": None, "Creation Time": None}`. The two per-deal tables,
+`deals.csv.gz` and `decisions.csv.gz`, are written as deterministic gzip
+(level 9, `mtime = 0`, no stored filename) so a campaign checkout stays small;
+their decompressed payload is byte-identical to the plain CSV. The manifest
+records each payload's SHA-256 and byte count under `summary_sha256`, readers
+accept either the `.csv` or `.csv.gz` suffix, and `make verify` recomputes the
+hashes. A test runs three deals at 1 and 4 workers and compares the serialised
+bytes, and `make verify` recomputes the estimates and family CIs with
+independent code.
 
 ## 10. Threats to validity
 

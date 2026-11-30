@@ -10,6 +10,8 @@ digits.
 
 import bisect
 import csv
+import gzip
+import hashlib
 import json
 import re
 import shutil
@@ -27,7 +29,7 @@ FIGURE_RE = re.compile(r"(?:artifacts/)?figures/(fig\d{2}_[a-z0-9_]+\.png)")
 NUMBER_RE = re.compile(r"([+-]?\d[\d,]*(?:\.\d+)?)\s*bb\b")
 
 
-RAW = {"deals.csv", "decisions.csv"}
+RAW = {"deals.csv", "decisions.csv", "deals.csv.gz", "decisions.csv.gz"}
 
 # A committed artifact must not name a machine's home directory. The pattern
 # covers the POSIX home roots and the Windows drive-users form; the raw deal
@@ -192,6 +194,25 @@ def test_manifest_commands_are_repository_relative():
 def _git(*args: str) -> str:
     return subprocess.run(["git", *args], cwd=ROOT, capture_output=True,
                           text=True, check=True).stdout.strip()
+
+
+def test_manifest_pins_decompressed_summary_checksums():
+    """The compressed tables must be traceable through their decompressed hash.
+
+    Catches: a missing checksum after compression, a stale plain table left
+    beside the compressed one, and a manifest that pins the gzip container
+    instead of the payload a reader sees.
+    """
+    manifest = json.loads((ROOT / "artifacts" / "manifest.json").read_text(encoding="utf-8"))
+    entries = manifest.get("summary_sha256", {})
+    assert set(entries) == {"deals.csv.gz", "decisions.csv.gz"}
+    for name, meta in entries.items():
+        path = SUMMARIES / name
+        assert path.is_file(), name
+        assert not (SUMMARIES / name[:-3]).exists(), f"stale plain {name[:-3]}"
+        payload = gzip.decompress(path.read_bytes())
+        assert hashlib.sha256(payload).hexdigest() == meta["sha256"]
+        assert len(payload) == meta["uncompressed_bytes"]
 
 
 def test_manifest_prereg_records_commit_and_blob():

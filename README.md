@@ -106,13 +106,18 @@ commands are repository-relative; see `docs/results.md` §12.11–§12.12.
 | `artifacts/summaries/placebo.csv` | pooled TOST gate and per-policy diagnostics |
 | `artifacts/summaries/mix.csv` | table A/B η and the paired DiD |
 | `artifacts/summaries/streets.csv` | Mathematician street profile and bootstrap slope |
-| `artifacts/summaries/deals.csv` | every full play and every fork, deal-level |
-| `artifacts/summaries/decisions.csv` | comparable and changed decision slots per deal |
+| `artifacts/summaries/deals.csv.gz` | every full play and every fork, deal-level |
+| `artifacts/summaries/decisions.csv.gz` | comparable and changed decision slots per deal |
 | `artifacts/summaries/sessions.csv` | 80 rows, 40 paired 500-hand sessions |
 | `artifacts/summaries/robustness.csv` | R1–R7 with agree flags |
 | `artifacts/figures/fig01..fig07*.png` | 300 dpi figures used by the article |
 | `reports/index.html` | static report generated from the summaries |
 | `reports/scenario-browser.html` | twelve precomputed scenarios under k = 0, 1, 2 |
+
+The two per-deal tables are committed as deterministic gzip (fixed level, `mtime = 0`), so a
+checkout is about 7 MB instead of 88 MB; the decompressed bytes are identical to the campaign
+output. `artifacts/manifest.json` records each table's decompressed SHA-256 and byte count under
+`summary_sha256`, and every reader accepts either the `.csv` or the `.csv.gz` suffix.
 
 ## Limitations
 

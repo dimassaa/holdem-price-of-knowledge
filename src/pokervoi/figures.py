@@ -8,7 +8,6 @@ so in the panel instead of drawing an invented line.
 
 from pathlib import Path
 import base64
-import csv
 import json
 
 import matplotlib
@@ -16,6 +15,8 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
+
+from pokervoi.summary_io import read_csv_rows  # noqa: E402
 
 OKABE = {
     "black": "#000000",
@@ -33,11 +34,8 @@ SAVE_KW = dict(dpi=DPI, bbox_inches="tight", metadata={"Software": None, "Creati
 
 
 def _read(path: Path) -> list[dict]:
-    if not path.is_file():
-        return []
-    with open(path, encoding="utf-8", newline="") as handle:
-        rows = list(csv.DictReader(handle))
-    return rows
+    """Read a summary CSV, resolving the ``.csv.gz`` sibling when present."""
+    return read_csv_rows(path)
 
 
 def _f(row, key, default=float("nan")):

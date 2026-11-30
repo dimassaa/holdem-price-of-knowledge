@@ -1,14 +1,15 @@
 """Independent recompute of the headline and the family CIs.
 
 This module deliberately does not import :mod:`pokervoi.campaign` or
-:mod:`pokervoi.stats`: it re-reads ``deals.csv``, rebuilds the paired deltas,
-and re-runs the chunked percentile bootstrap with its own code and the same
-pre-declared seeds. Equality is asserted on re-parsed ``.10g`` values at
-``abs = 1e-8``, never on raw floats, because ``.10g`` quantises a bb/100
-value near 50 to about 1e-8.
+:mod:`pokervoi.stats`: it re-reads ``deals.csv.gz`` (or a plain ``deals.csv``
+when one exists), rebuilds the paired deltas, and re-runs the chunked
+percentile bootstrap with its own code and the same pre-declared seeds.
+Equality is asserted on re-parsed ``.10g`` values at ``abs = 1e-8``, never on
+raw floats, because ``.10g`` quantises a bb/100 value near 50 to about 1e-8.
 
-It also recomputes the config digest and proves that three deals produce
-byte-identical ``deals.csv`` output at 1 and 4 workers.
+It also recomputes the config digest, pins the decompressed SHA-256 of each
+compressed table against ``manifest.summary_sha256``, and proves that three
+deals produce byte-identical output at 1 and 4 workers.
 """
 
 from pathlib import Path
@@ -22,6 +23,12 @@ from pokervoi.config import Config
 from pokervoi.design import Design, make_deal
 from pokervoi.rng import child_seed
 from pokervoi.runner import run_campaign
+from pokervoi.summary_io import (
+    decompressed_bytes,
+    decompressed_sha256,
+    open_summary,
+    resolve,
+)
 
 STYLES = ("Tight", "Loose", "Aggressive", "Passive", "Mathematician", "Adaptive")
 TOL = 1e-8
@@ -30,9 +37,10 @@ TOL = 1e-8
 def _read_csv(path: Path) -> list[dict]:
     import csv
 
+    path = resolve(path)
     if not path.is_file():
         return []
-    with open(path, encoding="utf-8", newline="") as handle:
+    with open_summary(path) as handle:
         return list(csv.DictReader(handle))
 
 
@@ -79,7 +87,7 @@ def verify_summaries(summary_dir: Path, manifest: dict) -> list[str]:
     problems: list[str] = []
     deals = _read_csv(summary_dir / "deals.csv")
     if not deals:
-        return [f"no deals.csv under {summary_dir}"]
+        return [f"no deals.csv[.gz] under {summary_dir}"]
     resamples = int(manifest.get("resamples", 10_000))
     master_seed = int(manifest.get("master_seed", 20261129))
     seed = child_seed(master_seed, 4)
@@ -138,6 +146,33 @@ def verify_digest(manifest: dict) -> list[str]:
     if digest != manifest.get("config_digest"):
         return [f"digest mismatch: manifest {manifest.get('config_digest')} != {digest}"]
     return []
+
+
+def verify_checksums(summary_dir: Path, manifest: dict) -> list[str]:
+    """Check the committed compressed tables against their decompressed hashes.
+
+    The manifest stores the SHA-256 of the payload after gunzip, so a
+    recompressed container can never silently change what a reader sees.
+    """
+    problems: list[str] = []
+    recorded = manifest.get("summary_sha256") or {}
+    for name, meta in recorded.items():
+        path = Path(summary_dir) / name
+        if not path.is_file():
+            problems.append(f"missing summary file {name}")
+            continue
+        actual = decompressed_sha256(path)
+        if actual != meta.get("sha256"):
+            problems.append(
+                f"{name}: decompressed sha256 {actual} != manifest {meta.get('sha256')}"
+            )
+        expected_bytes = meta.get("uncompressed_bytes")
+        if expected_bytes is not None and len(decompressed_bytes(path)) != expected_bytes:
+            problems.append(
+                f"{name}: decompressed size {len(decompressed_bytes(path))} "
+                f"!= manifest {expected_bytes}"
+            )
+    return problems
 
 
 def _worker_bytes(workers: int, master_seed: int, tables) -> str:
@@ -200,7 +235,7 @@ def verify_figures(out_dir: Path, expected: int = 7) -> list[str]:
 
 
 def _auto_out() -> Path:
-    full = Path("artifacts") / "summaries" / "deals.csv"
+    full = resolve(Path("artifacts") / "summaries" / "deals.csv")
     return Path("artifacts") if full.is_file() else Path("artifacts") / "smoke"
 
 
@@ -220,6 +255,7 @@ def main() -> int:
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     problems = []
     problems += verify_summaries(out / "summaries", manifest)
+    problems += verify_checksums(out / "summaries", manifest)
     problems += verify_digest(manifest)
     problems += verify_figures(out)
     if not args.skip_workers:
@@ -229,7 +265,9 @@ def main() -> int:
         for problem in problems:
             print("  -", problem)
         return 1
-    print(f"verify OK: {out} (digest, estimates, CIs, figures, worker hashes)")
+    print(
+        f"verify OK: {out} (digest, estimates, CIs, summary hashes, figures, worker hashes)"
+    )
     return 0
 
 

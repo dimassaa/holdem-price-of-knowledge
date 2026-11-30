@@ -13,6 +13,7 @@ from pokervoi.campaign import DEALS_COLUMNS, build_summaries, write_csv
 from pokervoi.config import Config
 from pokervoi.design import Design
 from pokervoi.runner import run_campaign
+from pokervoi.summary_io import read_csv_rows
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "tests" / "data"
@@ -47,10 +48,7 @@ def test_headline_eta_per_style_pinned():
     Catches: an aggregation that averages the k = 1 arms wrongly (eta would
     no longer equal d10 + d21) or a summary that reads a different arm.
     """
-    import csv
-
-    with open(REFERENCE / "summaries" / "deals.csv", encoding="utf-8", newline="") as handle:
-        rows = list(csv.DictReader(handle))
+    rows = read_csv_rows(REFERENCE / "summaries" / "deals.csv")
     net = {}
     for row in rows:
         if row["kind"] == "full":
@@ -84,18 +82,15 @@ def test_committed_headline_matches_deals_and_pin():
     """
     sums = defaultdict(lambda: defaultdict(float))
     counts = defaultdict(lambda: defaultdict(int))
-    with open(FULL_SUMMARIES / "deals.csv", encoding="utf-8", newline="") as handle:
-        reader = csv.reader(handle)
-        index = {name: column for column, name in enumerate(next(reader))}
-        for row in reader:
-            if row[index["table"]] != "A" or row[index["kind"]] != "full":
-                continue
-            arm = row[index["arm"]]
-            if arm not in ("k0", "k1a", "k1b", "k2"):
-                continue
-            style = row[index["focal_style"]]
-            sums[style][arm] += float(row[index["net_bb"]])
-            counts[style][arm] += 1
+    for row in read_csv_rows(FULL_SUMMARIES / "deals.csv"):
+        if row["table"] != "A" or row["kind"] != "full":
+            continue
+        arm = row["arm"]
+        if arm not in ("k0", "k1a", "k1b", "k2"):
+            continue
+        style = row["focal_style"]
+        sums[style][arm] += float(row["net_bb"])
+        counts[style][arm] += 1
 
     with open(FULL_SUMMARIES / "styles.csv", encoding="utf-8", newline="") as handle:
         committed = {row["style"]: row for row in csv.DictReader(handle)}
