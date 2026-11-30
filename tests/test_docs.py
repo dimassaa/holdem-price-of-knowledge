@@ -135,9 +135,12 @@ def test_preregistration_is_frozen_before_campaign():
         assert needle in text, needle
 
 
-@pytest.mark.slow
 def test_article_word_count():
-    """Phase C gate: the mini-paper is 2,500-3,500 words, placeholders gone."""
+    """Gate: the mini-paper is 2,500-3,500 words, placeholders gone.
+
+    Unmarked so CI enforces the cap; the committed article keeps ~25 words of
+    headroom.
+    """
     text = (ROOT / "ARTICLE.md").read_text(encoding="utf-8")
     assert "{{" not in text, "article is still a Phase A skeleton"
     words = len(re.findall(r"\b[\w'’-]+\b", text))

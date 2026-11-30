@@ -40,6 +40,7 @@ def test_ablation_small_runs():
 def test_calibration_projects_within_budget():
     out = calibrate(Config(mc_iterations=40), 20261129, workers=1)
     assert out["hand_equivalents"] > 0
-    assert out["seconds_per_hand"] > 0
+    assert out["seconds_per_hand_core"] > 0
+    assert out["seconds_per_hand_wall"] == out["seconds_per_hand_core"]
     assert 0 < out["n_blocks"] < 100_000
     assert out["projected_minutes"] <= 45.0

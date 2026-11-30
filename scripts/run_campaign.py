@@ -145,7 +145,7 @@ def main() -> int:
         calibration = calibrate(config, args.seed, 1)
         log_stage(
             "calibration", time.perf_counter() - cal_started,
-            f"ms_per_hand={calibration['seconds_per_hand'] * 1000:.2f} "
+            f"ms_per_hand_core={calibration['seconds_per_hand_core'] * 1000:.2f} "
             f"projected={calibration['projected_minutes']:.1f}min "
             f"projected_blocks={calibration['n_blocks']}",
         )
@@ -153,7 +153,7 @@ def main() -> int:
         if calibration["projected_minutes"] > 40.0:
             print(
                 f"refusing to start: projected {calibration['projected_minutes']:.1f} min "
-                f"at {calibration['seconds_per_hand'] * 1000:.2f} ms/hand; "
+                f"at {calibration['seconds_per_hand_core'] * 1000:.2f} ms/hand/core; "
                 f"recomputed B={calibration['n_blocks']}",
                 file=sys.stderr,
             )
@@ -173,11 +173,17 @@ def main() -> int:
     elapsed = time.perf_counter() - started
     timings["campaign_seconds"] = elapsed
     hand_equivalents = sum(row["hand_equivalents"] for row in rows)
+    # Wall throughput and per-core cost are different quantities.  The first
+    # answers "how long did the campaign take"; only the second is comparable
+    # with the one-worker calibration or the 17.4 ms planning figure.
+    seconds_per_hand_wall = elapsed / hand_equivalents
+    seconds_per_hand_core = elapsed * workers / hand_equivalents
     log_stage(
         "campaign", elapsed,
         f"deals={len({row['deal'] for row in rows})} rows={len(rows)} "
         f"rate={len({row['deal'] for row in rows}) / elapsed:.2f} deals/s "
-        f"ms_per_hand={elapsed / hand_equivalents * 1000:.2f}",
+        f"wall_ms_per_hand={seconds_per_hand_wall * 1000:.2f} "
+        f"core_ms_per_hand={seconds_per_hand_core * 1000:.2f}",
     )
 
     started_sessions = time.perf_counter()
@@ -251,7 +257,8 @@ def main() -> int:
             "numpy": np.__version__,
             "rows": len(rows),
             "hand_equivalents": hand_equivalents,
-            "seconds_per_hand": elapsed / hand_equivalents if hand_equivalents else None,
+            "seconds_per_hand_wall": seconds_per_hand_wall if hand_equivalents else None,
+            "seconds_per_hand_core": seconds_per_hand_core if hand_equivalents else None,
             "resamples": resamples,
             "smoke": bool(args.smoke),
             "workers": workers,
@@ -282,7 +289,8 @@ def main() -> int:
     deals_played = len({row["deal"] for row in rows})
     print(
         f"{mode}: deals={deals_played} rows={len(rows)} "
-        f"seconds_per_hand={payload['seconds_per_hand']:.5f} out={out}"
+        f"wall_seconds_per_hand={payload['seconds_per_hand_wall']:.5f} "
+        f"core_seconds_per_hand={payload['seconds_per_hand_core']:.5f} out={out}"
     )
     print(f"[stage] total: {time.perf_counter() - run_started:.1f}s", flush=True)
     return 0

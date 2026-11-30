@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Measure ms per played hand and project the full campaign wall clock.
+"""Measure per-core hand cost and project the full campaign wall clock.
 
 Not part of `make test` (STANDARDS section 8 forbids timing assertions in CI).
 Run it on the machine that will execute the campaign::
@@ -8,7 +8,9 @@ Run it on the machine that will execute the campaign::
 
 Exits non-zero when the projection exceeds the 45-minute cap. The projection
 uses the spec's budget model: 1 % audit at 4x, 756 core-s reserve, 1.4
-overhead, 12 cores, 2,700 blocks.
+overhead, 12 cores, 2,700 blocks.  The cost passed to that model is
+core-seconds per hand-equivalent (wall time times workers), not wall
+throughput; dividing wall time by all cores again would under-project.
 """
 
 import argparse
@@ -45,12 +47,14 @@ def main() -> int:
                            deal_ids=range(args.deals))
     elapsed = time.perf_counter() - started
     hand_equivalents = sum(row["hand_equivalents"] for row in rows)
-    seconds_per_hand = elapsed / hand_equivalents
-    campaign = BLOCKS * 36 * HAND_EQUIVALENTS_PER_DEAL * seconds_per_hand
+    seconds_per_hand_wall = elapsed / hand_equivalents
+    seconds_per_hand_core = elapsed * args.workers / hand_equivalents
+    campaign = BLOCKS * 36 * HAND_EQUIVALENTS_PER_DEAL * seconds_per_hand_core
     projected = (campaign * AUDIT_FACTOR + RESERVE_CORE_SECONDS) * OVERHEAD / CORES / 60
     print(
         f"deals={args.deals} hands={hand_equivalents:.0f} elapsed={elapsed:.2f}s "
-        f"ms_per_hand={seconds_per_hand * 1000:.2f} "
+        f"wall_ms_per_hand={seconds_per_hand_wall * 1000:.2f} "
+        f"core_ms_per_hand={seconds_per_hand_core * 1000:.2f} "
         f"projected_full_minutes={projected:.1f} cap={CAP_MINUTES:.0f}"
     )
     return 0 if projected <= CAP_MINUTES else 1

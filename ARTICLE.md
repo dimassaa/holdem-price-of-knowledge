@@ -4,9 +4,11 @@
 
 What is one opponent's hole-card information worth to a seat that cannot bluff? We gave one
 focal seat in 6-max pot-limit Hold'em perfect knowledge of zero, one or two hole cards of one
-designated opponent from the preflop on, and played every treatment on the same 97,200 deals.
-Each of six ported policies was the focal seat on 16,200 deals. The design resolves 0.135
-bb/hand per policy at 80 % power (Holm, m = 12). Two-card estimates span +0.091 to +0.211
+designated opponent from the preflop on, and played every treatment on 97,200 deals.
+Each of six ported policies was the focal seat on 16,200 deals. The preregistration froze 0.0925
+bb/hand at the pilot σ = 3.1745; the campaign's σ = 4.27 did not confirm it, so the primary
+resolution is the conservative 0.135 bb/hand at 80 % power (Holm, m = 12, planning σ = 4.64),
+with realised per-policy MDEs of 0.087–0.156 bb/hand. Two-card estimates span +0.091 to +0.211
 bb/hand; that span is a descriptive range of six policy-specific point estimates, not a
 confidence interval. All six unadjusted 95 % CIs exclude zero, but only Loose (+0.211, 95 % CI
 [+0.144, +0.278], n = 16,200) cleared the preregistered H1a ∧ H1b conjunction. The pooled
@@ -28,9 +30,9 @@ and approximations with no guarantee for a six-player general-sum table (Brown &
 2019; Zinkevich et al. 2007; Bowling et al. 2017). Even a solved game would not price a fixed
 shock to a seat that does not re-optimise: the object is a property of the policies.
 Value-of-information theory supplies the definition — the change in expected value when an
-information set is refined (Howard 1966) — but not the number. Clairvoyance benchmarks exist
-only for Kuhn poker and small two-player limit games (Kuhn 1950; Southey et al. 2005); none
-prices a reveal in a six-way pot-limit pot. The upstream engine documents a survival confound: tables
+information set is refined (Howard 1966) — but not the number. The poker clairvoyance
+benchmarks we located are Kuhn (1950) and belief-conditioned work on small two-player games
+(Southey et al. 2005); none prices a reveal in a six-way pot-limit pot. The upstream engine documents a survival confound: tables
 self-destruct under first-passage ruin, so raw win rates mix profit with survival. Fixed 100 bb
 stacks reset every hand remove it at the cost of stack-depth effects.
 
@@ -38,11 +40,10 @@ This paper contributes a deal-paired per-policy estimate with 95 % intervals and
 resolution; a numpy-only, byte-reproducible six-max engine with a sealed information boundary;
 two negative controls (five policies never read equity preflop, so their preflop actions must be
 identical across arms; a sham reveal of an already-held card must be null); and a finding about
-what this policy class can use and pay for. The non-claim matters as much: the policies are
-fixed and non-adaptive, with no randomized bluffing and no bet-size deception (two deterministic
-semi-bluff branches are inherited and retained), pot-limit rules, 100 bb resets and one revealed
-opponent. This is the value of card knowledge within this no-bluff policy class, not poker
-profitability, not an equilibrium price, and not a statement about a player who adjusts.
+what this policy class can use and pay for. The policies are fixed and non-adaptive, with no
+randomized bluffing and no bet-size deception (two deterministic semi-bluff branches are
+retained), pot-limit rules, 100 bb resets and one revealed opponent. This is not poker
+profitability, an equilibrium price, or a statement about a player who adjusts.
 
 ## 2. Related work
 
@@ -51,8 +52,8 @@ optimise strategies rather than price a fixed reveal. Zinkevich et al. (2007) in
 counterfactual regret minimisation with a convergence guarantee for two-player zero-sum games —
 exactly why equilibrium is not the target in a six-player general-sum game against fixed
 opponents. Bowling et al. (2017) report a solved heads-up limit game, again two-player. Howard
-(1966) defines the value of information; Kuhn (1950) and Southey et al. (2005) price clairvoyance
-and belief-conditioned play in far smaller two-player games. Billings et al. (2002) motivate
+(1966) defines the value of information; Kuhn (1950) prices clairvoyance and Southey et al. (2005)
+study belief-conditioned play, both in far smaller two-player games. Billings et al. (2002) motivate
 fixed-policy simulation as a research instrument. The upstream `dimassaa/texas-holdem-battle`
 repository supplies the six policies and the betting engine and documents the survival confound.
 All nine were verified on 2026-11-29; identifiers are in `docs/references.md`.
@@ -72,7 +73,7 @@ odds times the style factor. Mathematician alone adds a pot-odds surplus and a p
 floor, so it is the only style that reads equity before the flop. Adaptive re-reads its range
 when tightening, but its window is empty within a deal, so its adaptivity is unexercised.
 
-The information boundary is the core of the design. A policy sees an immutable `Observation`
+A policy sees an immutable `Observation`
 with its own hole cards, the public board, pot, amounts, stacks, live seats, history and legal
 actions, plus a sealed `EquityOracle`. The oracle closes over the revealed set and the target
 and exposes only `equity(hole, board, n_opp)` and `pot_odds()`. There is no engine state, no
@@ -91,8 +92,7 @@ informed pool is smaller by |*K*|, so precision changes while centering does not
 Two simplifications are consequential. Fixed 100 bb stacks reset every hand remove the upstream
 survival confound but truncate the value of information in deep spots. No action-based belief
 updating makes the measured effect a lower bound on what a real player could extract, while
-ensuring that the only treatment is the card reveal. The rest — 400 iterations, pot-limit,
-one revealed opponent, an empty Adaptive window — are costed in `docs/method.md`.
+ensuring that the only treatment is the card reveal. The rest are costed in `docs/method.md`.
 
 ## 4. Method
 
@@ -106,11 +106,15 @@ action, and equity seeds are keyed to the decision state, so identical states dr
 uniforms across arms. A fork exists only when k0 reached that street.
 
 The sample size is set by the budget, not the target effect. The frozen rule fixes 2,700 blocks,
-97,200 deals and 16,200 deals per policy at a planning contrast standard deviation of 4.64. The
-resolution is 0.135 bb/hand per policy: `(2.865260 + 0.841621) × 4.64 / √16,200`, where 2.865260
-is Holm's smallest two-sided threshold for twelve tests. This is an 80 %-power minimum detectable
-effect, not a threshold on an observed interval. The preregistration fixed exactly 2,700 blocks
-before the campaign: no interim look, no extension, no early stop.
+97,200 deals and 16,200 deals per policy. The preregistration froze 0.0925 bb/hand at the pilot
+σ = 3.1745; the campaign σ = 4.27 (per-policy 2.99–5.34) did not confirm it, so the primary
+figure is the conservative planning 0.135 at σ = 4.64 (owner ruling R10):
+`(2.865260 + 0.841621) × 4.64 / √16,200`, with 2.865260 Holm's smallest two-sided threshold for
+twelve tests. Realised per-policy MDEs span 0.087–0.156 bb/hand, widest for Mathematician. This
+is an 80 %-power minimum detectable effect, not a threshold on an observed interval. The
+confirmatory tests are one-sided, so the two-sided threshold makes this MDE conservative. The
+preregistration fixed exactly 2,700 blocks before the campaign: no interim look, no extension,
+no early stop.
 
 Family A contains twelve tests: for each policy, one revealed card beats none (H1a) and the
 second card beats the first (H1b), with Holm correction regardless of which policies clear the
@@ -126,14 +130,12 @@ seat, board, pot, amount to call, live bitmap and hole cards); states are matche
 it stays defined after the arms diverge. A policy below 1 % is a negative control; all six clear
 it. The placebo gate is a pooled TOST equivalence test at α = 0.025 per side, margin 0.06
 bb/hand: the 95 % interval must lie inside ±0.06. H4 requires five policies to take identical
-preflop actions; it is checked by a twelve-deal unit test, not a campaign-wide log, a limitation
-discussed below.
+preflop actions; it is checked by a twelve-deal unit test, not a campaign-wide log.
 
-The audit re-runs 972 deals (1 %) at 1,600 and 200 iterations. The battery adds a seed split
-(R1), a hurdle summary (R2), the 1,600-versus-400 fidelity rule (R3), a mis-specified-belief
-sensitivity (R4, not run), a 200-iteration slot check (R5), a semi-bluff ablation (R6), and a
-split by target-live status (R7). R1–R3 are gates on the record; disagreement limits what the
-article may claim.
+The audit re-runs 972 deals (1 %) at 1,600 and 200 iterations. R1 splits seeds, R2 is a hurdle
+summary, R3 the 1,600-versus-400 fidelity rule, R4 a mis-specified-belief sensitivity (not run),
+R5 a 200-iteration slot check, R6 a semi-bluff ablation and R7 a target-live split. R1–R3 gate
+the record; disagreement limits what the article may claim.
 
 ## 5. Results
 
@@ -152,21 +154,21 @@ Passive and Tight. Only Loose clears both; the other five are measured.
 | Tight | +0.091 | [+0.034, +0.153] | +0.027 | +0.064 | fail; pass | not supported |
 
 The pattern is about policies, not poker. The confirmatory support comes from the second card for
-Aggressive, Passive and Tight, whose first-card intervals cross zero, and from the first card
-for Adaptive and Mathematician, whose second-card tests do not clear Holm; only Loose clears both. Tight's 0.091 bb/hand is below the
-0.135 bb/hand resolution and its H1a test fails, so it is not a small established effect. The
-ordering does not follow equity use: Loose is largest, Mathematician third, Adaptive fifth. H5
-is not supported.
+Aggressive, Passive and Tight (first-card intervals cross zero) and the first card for Adaptive
+and Mathematician (second-card tests miss Holm); only Loose clears both. Tight's 0.091 bb/hand is below the
+0.135 bb/hand primary resolution (its own realised MDE is 0.113) and its H1a test fails, so it
+is not a small established effect. Mathematician's +0.158 sits at its own realised MDE of 0.156
+bb/hand, and its H1b test fails. The ordering does not follow equity use (Loose largest,
+Mathematician third, Adaptive fifth); H5 is not supported.
 
-The pooled estimate is +0.143 bb/hand (95 % CI [+0.117, +0.170], n = 97,200), descriptive and
-not the value of preflop knowledge. Five policies never consult equity before the flop, so the
-preflop decision component of the pooled number is Mathematician's alone; the others' whole-hand
-deltas are nonzero because the reveal persists after the flop. The per-policy estimates are the
-estimand.
+The pooled estimate is +0.143 bb/hand (95 % CI [+0.117, +0.170], n = 97,200), descriptive. Five
+policies never consult equity before the flop, so the preflop decision component of the pooled
+number is Mathematician's alone; the others' whole-hand deltas are nonzero because the reveal
+persists after the flop.
 
 Family C finds no mix effect. Table-B point estimates are higher for five of six policies, but
 every paired DiD 95 % CI crosses zero and every Holm p is at least 0.334; the largest is Loose
-at +0.103 bb/hand (95 % CI [−0.026, +0.228]). No mix effect is supported.
+at +0.103 bb/hand (95 % CI [−0.026, +0.228]).
 
 The exploratory street profile is Mathematician-only, on the common population reaching the
 river in k = 0 (n = 6,906). Estimates fall monotonically: +0.371 bb/hand at the preflop, +0.235
@@ -195,15 +197,14 @@ so much of its sensitivity is noise at the decision threshold.
 ![Figure 4](artifacts/figures/fig04_placebo_and_zero_mass.png)
 
 *Figure 4. Left: pooled Δ(placebo−0) with its 95 % CI against the ±0.06 TOST margin, n = 97,200.
-Right: share of deals with negative, zero and positive Δ(2−0) by policy, split by whether the
-target was live at the first post-reveal decision.*
+Right: percent of deals with negative, zero and positive Δ(2−0) per policy, n = 97,200; split by
+whether the target was live at the first post-reveal decision; descriptive shares only.*
 
-The audit tells a mixed story. Decision-slot agreement at 1,600 iterations is 0.990, above the
-pilot-derived threshold of 0.982, so the agreement check passes. But R3 fails: on the 972-deal
-audit subsample the 1,600-iteration estimate is 0.356 bb/hand against 0.113 at 400, and the
-difference exceeds the 0.5-SE bound. The 200-iteration slot agreement is 0.988, below its 0.99
-rule. Both MC checks say the 400-iteration budget is marginal for the effect size and the
-magnitude is not robust to the budget.
+The audit is mixed. Decision-slot agreement at 1,600 iterations is 0.990, above the
+pilot threshold 0.982. But R3 fails: on the 972-deal audit subsample the 1,600-iteration estimate
+is 0.356 bb/hand against 0.113 at 400, and the difference exceeds the 0.5-SE bound. The
+200-iteration slot agreement is 0.988, below its 0.99 rule. Both MC checks say the 400-iteration
+budget is marginal, and the magnitude is not robust to it.
 
 ![Figure 2](artifacts/figures/fig02_street_profile.png)
 
@@ -214,75 +215,70 @@ the five equity-blind policies are flat between the preflop and flop arms by con
 ![Figure 5](artifacts/figures/fig05_table_mix.png)
 
 *Figure 5. Paired dumbbell of η on table A and table B, n = 16,200 paired deals per policy; all
-DiD intervals cross zero. A loose–aggressive table does not establish a higher price.*
+95 % DiD intervals cross zero. A loose–aggressive table does not establish a higher price.*
 
 The session arm is descriptive: forty paired sessions of up to 500 hands, k = 2 ahead on average
 and ruining less often, but the standard error is large relative to the effect and the focal seat is
 fixed. It answers the survival question, not the per-hand price. Aggregates are in
-`docs/results.md`; `artifacts/figures/fig06_session.png` shows the ECDF, and
-`artifacts/figures/fig07_equity_shift.png` is the mechanism figure and the browser's static
-fallback.
+`docs/results.md`, with the session ECDF and the mechanism figure.
 
 ## 6. Robustness
 
-R1 agrees: every even- and odd-block half-sample estimate lies inside the full-sample 95 % CI
-(12 of 12). R2 agrees: each mean has the sign of P(non-zero) × E[Δ | non-zero] (6 of 6), with
+R1 agrees: all 12 half-sample estimates lie inside the full-sample 95 % CI. R2 agrees: each mean has the sign of P(non-zero) × E[Δ | non-zero] (6 of 6), with
 91.9–98.5 % of deals exactly zero and non-zero probabilities from 1.55 % to 8.12 %. R3
-disagrees, and R5 disagrees. R4 was registered as evidence but not implemented; `robustness.csv`
-records `not_run`. R6 is descriptive: a 180-deal semi-bluff ablation leaves the pooled delta at
-−0.122 bb/hand with and without. R7 is descriptive and coherent: with a live target at the first
-post-reveal decision, per-policy deltas run from +0.151 to +0.378 bb/hand; with a folded target
-they run from −0.030 to +0.025. The value comes from reading a live opponent.
+disagrees, and R5 disagrees. R4 is registered but not run; `robustness.csv` records `not_run`. R6
+is descriptive: a 180-deal semi-bluff ablation leaves the pooled delta at −0.122 bb/hand with and
+without. R7 is descriptive and coherent: with a live target, per-policy deltas run from +0.151 to
++0.378 bb/hand; with a folded target they run from −0.030 to +0.025. The value comes from reading
+a live opponent.
 
-The preregistration says that if R1–R3 disagree, the article reports the disagreement and claims
-nothing beyond it. R3 disagrees. We therefore do not convert Loose's family-A result into an
+The preregistration says that if R1–R3 disagree, the article reports it and claims nothing
+beyond. R3 disagrees. We therefore do not convert Loose's family-A result into an
 established price, even though it is the one policy that clears the conjunction at the 400-
-iteration budget. The article reports the measured estimates, the gate evidence and the failure.
+iteration budget.
 
 ## 7. Threats to validity
 
-The strongest objection is the Monte Carlo fidelity failure: effects are estimated from 400
-iterations per query, at 1,600 the pooled estimate on a 1 % subsample moves beyond the
-preregistered bound, and the 200-iteration agreement misses its rule. Decisions are stable
+The strongest objection is Monte Carlo fidelity: effects use 400 iterations per query; at 1,600
+the pooled estimate on a 1 % subsample moves beyond the preregistered bound, and the
+200-iteration agreement misses its rule. Decisions are stable
 enough for the audit's agreement test; the magnitude is not. Every estimate is conditional on
-the 400-iteration budget. The preregistered fallback was not run and would not rescue the
+the 400-iteration budget. The preregistered fallback was not run; it would not rescue the
 resolution.
 
 The policy class may be unable to act on the information. Rates are 1.13–5.70 % against a 1.37 %
 pooled placebo rate; Mathematician's own placebo rate is 3.70 %. Much of the apparent change is
 noise. A positive estimate is what these policies did; a null would have meant the class could
-not use the cards, not that the cards are worthless. The 1 % gate was not changed, but it is
-weak: Adaptive clears it at 1.13 % while sitting below the pooled placebo rate.
+not use the cards, not that the cards are worthless. The 1 % gate is weak: Adaptive clears it at
+1.13 %, below the pooled placebo rate.
 
 The scope is fixed. Policies do not adapt to being read; there is no randomized bluffing and no
 bet-size deception, though two deterministic semi-bluff branches remain; one opponent is
 revealed; stacks reset at 100 bb; the game is pot-limit; there is no rake or action-based belief
-updating. The measured value is a lower bound on what a real player could extract in one sense
-and an artifact of this policy class in another; neither licenses a claim about poker
-profitability. The session arm fixes the focal seat at seat 0 (Tight), so it describes one
-policy's survival.
+updating. The value is a lower bound for a real player and an artifact of this class; neither
+licenses a profitability claim. The session arm fixes the focal seat at 0 (Tight), so it
+describes one policy's survival.
 
 Two methodological limits remain. H4 is verified by a twelve-deal unit test, not a campaign-wide
-preflop action log, so full-run invariance rests on the engine invariant and that test. And the
-spec's statement that the five equity-blind policies have identically zero Δ(1−0) and Δ(2−1) at
-the preflop is true of their preflop actions, not their whole-hand deltas; the committed
-estimates are nonzero because the reveal persists after the flop. We use the action-level
-invariant.
+preflop action log, so full-run invariance rests on the invariant and that test. The spec's claim
+that the five equity-blind policies have zero Δ(1−0) and Δ(2−1) preflop holds for their preflop
+actions, not whole-hand deltas, which are nonzero because the reveal persists; we use the
+action-level invariant.
 
 ## 8. Reproducibility
 
-`make full` regenerates every summary and figure from the committed inputs; `make verify`
+`make full` regenerates every summary and figure; `make verify`
 recomputes the per-policy estimates and family CIs with independent code, checks the config
 digest, and compares three deals at one and four workers. The campaign used Python 3.12.14,
-numpy 2.5.5, master seed 20261129, config digest `e63a49d0c7caef03`, 12 workers and preregistration
-commit `528490a` with file blob `424e848`; the manifest records both keys. The manifest records
-97,200 deals, 1,190,787 rows, 994,821.55 hand-equivalents
-and 0.397 ms per played hand. Non-overlapping stage times sum to 580.4 s; the report stage was
-not measured in this run because the manifest was serialized before it, and the manifest now
-records the omission. The
-smoke path takes 5.7 s of manifest stages, the test suite 15.1 s and `make verify` 23.8 s. Summaries and figures are byte-stable across reruns and worker counts; the twelve-deal
-digest is pinned, and every headline number here is a rounded committed value; `docs/results.md`
-names the source column.
+numpy 2.5.5, master seed 20261129, config digest `e63a49d0c7caef03`, 12 workers and
+preregistration commit `528490a` with blob `424e848`, both in the manifest. The manifest records
+97,200 deals, 1,190,787 rows, 994,821.55 hand-equivalents, wall throughput 0.397 ms per
+hand-equivalent and a per-core cost of 4.76 ms; only the latter is comparable with the 17.4 ms
+planning figure. Non-overlapping stages sum to 580.4 s; the report stage was not measured and the
+manifest records the omission. The smoke path takes 5.7 s of manifest stages, the test suite
+22.7 s and `make verify` 25.2 s. Summaries and figures are byte-stable across reruns and worker
+counts; the twelve-deal digest is pinned and every headline number is a rounded committed value
+(`docs/results.md` names the source column).
 
 ## 9. Conclusion
 
@@ -297,7 +293,7 @@ information-dominance direction.
 
 R3 disagrees, so the value is reported, not established. What this study establishes is the
 measurement: a sealed-information engine, deal-paired per-policy estimates with intervals and a
-stated resolution, a passing placebo gate, and evidence that the policy class is the binding
-constraint. It does not establish a price for information in poker, a profitable strategy, or an
+stated primary resolution (0.135 bb/hand; realised per-policy MDEs 0.087–0.156), a passing
+placebo gate, and evidence that the policy class is the binding constraint. It does not establish a price for information in poker, a profitable strategy, or an
 effect outside this policy class and rule set. The honest headline is
 conditional, and the condition is the class.

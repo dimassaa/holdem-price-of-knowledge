@@ -124,9 +124,17 @@ on the pooled Δ(P−0); the 95 % interval must lie inside ±0.06. Its false-voi
 rate at the planning σ is 3.8 %.
 
 The resolution sentence is computed, never typed:
-`(2.865260 + 0.841621) × σ̂ / √16,200`. At σ̂ = 4.64 it is 0.135 bb/hand; at
-the fallback n = 4,050 it is 0.270. The optimistic σ = 3.8 value (0.111) is
+`(2.865260 + 0.841621) × σ / √16,200`. The preregistration froze 0.0925 bb/hand
+at the pilot σ = 3.1745; the campaign's pooled σ = 4.27 (per-policy 2.99–5.34)
+did not confirm it, so the primary figure is the conservative planning 0.135 at
+σ = 4.64 (owner ruling R10), and the realised per-policy MDEs run 0.087–0.156.
+At the fallback n = 4,050 it is 0.270. The optimistic σ = 3.8 value (0.111) is
 quoted only as that bound.
+
+The confirmatory sign-flip tests are one-sided (`mean > 0`), while 2.865260 is
+Holm's two-sided threshold; the one-sided threshold is ≈2.638. The quoted MDEs
+are therefore conservative: at σ = 4.64 the one-sided 80 %-power value is about
+0.127, not 0.135. The frozen, wider figure is the one reported.
 
 ## 8. Simplifications and cost if wrong
 
@@ -146,9 +154,12 @@ quoted only as that bound.
 The smoke path is 180 deals, table A, five arms, 1 worker; it is a bound, not
 an inference. The full path is 2,700 blocks (97,200 deals) on 12 workers,
 with the session arm, MC audit, ablation and all summaries. `make full` first
-calibrates ms/hand on both tables, re-prices the block count by the frozen
-rule, writes the projection to the manifest, and refuses to start above 40
-projected minutes. It never truncates n silently.
+calibrates **per-core** ms per hand-equivalent on both tables, re-prices the
+block count by the frozen rule, writes the projection to the manifest, and
+refuses to start above 40 projected minutes. The campaign then reports its
+**wall throughput** and its **per-core cost** as separate fields, because only
+the latter is comparable with the one-worker calibration or the planning
+figure. It never truncates n silently.
 
 Seeds flow from one master seed; rows are sorted by `(deal, table, arm)`;
 floats are written with `f"{x:.10g}"`; figures are saved with

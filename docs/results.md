@@ -20,7 +20,8 @@ pilot or a smoke run. A smoke number appears only in the timing table, never as 
 | Deals / blocks | 97,200 / 2,700 |
 | Deal rows | 1,190,787 |
 | Hand-equivalents | 994,821.55 |
-| Campaign cost | 0.397 ms per played hand |
+| Campaign wall throughput | 0.397 ms per hand-equivalent at 12 workers |
+| Campaign per-core cost | 4.76 ms per hand-equivalent (`394.63 × 12 / 994,821.55`) |
 | Preflop table | `artifacts/preflop_equity.npz`, sha256 `25383f7a…62e102` |
 
 ## 2. Experiment log
@@ -41,7 +42,7 @@ given instead.
 | E8 | Report and figures | inside `make full` | — | 7 figures, 2 HTML pages | not measured (see §12.8) | `artifacts/figures/*.png`, `reports/*.html` |
 | E9 | Smoke path | `make smoke` | 20261129 | 180 deals, table A, 900 he | 5.7 s of stages | `artifacts/smoke/` |
 | E10 | CI verification | `python scripts/run_campaign.py --blocks 5 --workers 1 --tables A --out artifacts/ci/` | 20261129 | 5 blocks, 1,188 rows, 1,008.2 he | 35.6 s campaign + 7.3 s analysis | `artifacts/ci/` |
-| E11 | Test and verifier gates | `make test`; `make verify` | — | 87 tests (83 run, 4 slow); digest, estimates, CIs, figures, worker hashes | 15.1 s; 23.8 s | test output; `verify OK` |
+| E11 | Test and verifier gates | `make test`; `make verify` | — | 88 tests (86 run, 2 slow); digest, estimates, CIs, figures, worker hashes | 22.7 s; 25.2 s | test output; `verify OK` |
 
 The non-overlapping manifest stages sum to 580.4 s: calibration 5.59 + campaign 394.63 + sessions 15.33 + write rows 13.68 + analysis
 137.25 + write bundle 13.89. `analysis_seconds` contains `summaries_seconds`, `audit_seconds`
@@ -52,8 +53,8 @@ be added again.
 
 | Stage | Seconds | Notes |
 |---|---|---|
-| Calibration (180 deals, 1 worker) | 5.59 | 3.016 ms/hand; recomputed `B = 15,579`, but the frozen stopping rule caps at 2,700 |
-| Campaign (97,200 deals, 12 workers) | 394.63 | 0.397 ms/hand; 994,821.55 hand-equivalents |
+| Calibration (180 deals, 1 worker) | 5.59 | 3.016 ms per hand-equivalent, a per-core figure; recomputed `B = 15,579`, but the frozen stopping rule caps at 2,700 |
+| Campaign (97,200 deals, 12 workers) | 394.63 | 0.397 ms wall per hand-equivalent; 4.76 ms per hand-equivalent per core; 994,821.55 hand-equivalents |
 | Sessions (40 pairs × 500) | 15.33 | 80 rows |
 | Write `deals.csv.gz` and `decisions.csv.gz` | 13.68 | 1,190,787 + 486,000 rows |
 | Analysis total | 137.25 | includes the three rows below |
@@ -67,8 +68,12 @@ be added again.
 The calibration field `projected_minutes = 39.78` is the projection for its own recomputed
 15,579 blocks, not for the 2,700 blocks actually run; the chosen count is recorded separately as
 `n_blocks_chosen = 2700`. The campaign finished in 6.6 min of stage time, far inside the 45-min
-cap, because the vectorized evaluator and per-deal equity memoization made the hand cost much
-lower than the planning 17.4 ms.
+cap. Its 394.63 s at 12 workers is **0.397 ms of wall time** per hand-equivalent
+(`394,630 / 994,821.55`); the **per-core cost is 4.76 ms** (`394.63 × 12 / 994,821.55`), against
+3.016 ms in the one-worker calibration and the 17.4 ms planning figure. The wall number is
+throughput, not per-core cost: the 12-worker wall speed-up over one worker is
+3.016 / 0.397 ≈ 7.6×, not 12×, and 0.397 ms must never be compared with a per-core number.
+Per-core, the campaign is 17.4 / 4.76 ≈ 3.7× cheaper than the planning estimate.
 
 ## 4. Family A — per-policy headline
 
@@ -88,11 +93,15 @@ test in family A (m = 12). H1c is supported iff both H1a and H1b clear Holm; no 
 All six η intervals exclude zero, but only Loose passes the preregistered conjunction. The
 +0.091 to +0.211 span is the range of six separate policy point estimates, not a confidence
 interval and not a confirmed interval; the policy-specific intervals are the ones in the table.
-The design's resolution is 0.135 bb/hand. The confirmatory claim is therefore limited to Loose;
-the other five rows are measured estimates.
-Tight's η is below the 0.135 bb/hand resolution and its H1a test fails, so it is not a small
-established effect. H5 is descriptive and is not supported by the ordering: Loose is largest,
-Mathematician third, Adaptive fifth, while Mathematician has the largest decision-change rate.
+The primary resolution is 0.135 bb/hand at the planning σ = 4.64; the preregistration froze
+0.0925 at the pilot σ = 3.1745, and the realised per-policy MDEs span 0.087–0.156 bb/hand
+(§12.1). The confirmatory claim is therefore limited to Loose; the other five rows are measured
+estimates.
+Tight's η is below the primary resolution (its own realised MDE is 0.113 bb/hand) and its H1a
+test fails, so it is not a small established effect. Mathematician's +0.158 sits at its own
+realised MDE of 0.156 bb/hand, and its H1b test fails. H5 is descriptive and is not supported by
+the ordering: Loose is largest, Mathematician third, Adaptive fifth, while Mathematician has the
+largest decision-change rate.
 
 ## 5. Pooled estimate (descriptive)
 
@@ -214,6 +223,12 @@ Output: `40 36.619 13.105 16 11`. The session SE is large relative to the effect
 seat is fixed at seat 0 (Tight), and the estimand is survival, not per-hand win rate. It answers
 the upstream question and never enters the headline.
 
+`artifacts/figures/fig06_session.png` plots the session ECDF (80 sessions, 500 hands each, net in
+bb; no interval is attached because the arm is descriptive). `artifacts/figures/fig07_equity_shift.png`
+is the mechanism figure and the browser's static fallback: belief equity of the focal hand for
+k = 0, 1, 2 against the number of opponents still live, an illustrative model curve rather than a
+campaign estimate, so it carries no n or interval.
+
 ## 11. Traceability
 
 | Reported value | Source | Column / field |
@@ -227,7 +242,9 @@ the upstream question and never enters the headline.
 | decision-change rates | `summaries/styles.csv`, `placebo.csv` | `decision_change_rate`, `rate` |
 | R1, R2, R4–R7 | `summaries/robustness.csv` | `check`, `style`, `value`, `agree`, `detail` |
 | R3 values and bounds | `summaries/audit.json` | `delta_2_0_1600`, `delta_2_0_400`, `se_400`; bound = 0.5 × `se_400` |
-| resolution 0.135 bb/hand | `manifest.json` | `timings.calibration.resolution_bb` = 0.1351353957 |
+| primary resolution 0.135 bb/hand | `manifest.json` | `timings.calibration.resolution_bb` = 0.1351353957 |
+| realised per-policy MDE 0.087–0.156 bb/hand | `summaries/contrasts.csv` | `(2.865260 + 0.841621) × se`, rows `k2-0`, table A, family `descriptive` |
+| wall throughput and per-core cost | `manifest.json` | `timings.campaign_seconds`, `hand_equivalents`, `workers`; `394.63 × 1000 / 994,821.55` and `394.63 × 12 / 994,821.55` |
 | preregistration commit and blob | `manifest.json` | `prereg_commit`, `prereg_blob` |
 | decompressed deal-table checksums | `manifest.json` | `summary_sha256["deals.csv.gz"]`, `summary_sha256["decisions.csv.gz"]` |
 | deals, rows, hand-equivalents, stage times | `manifest.json` | top-level counts and `timings` |
@@ -236,6 +253,12 @@ the upstream question and never enters the headline.
 The design resolution is computed at run time from the frozen rule, never typed. The `0.135`
 value is `(2.865260 + 0.841621) × 4.64 / √16,200`.
 
+The automated traceability test checks that each `bb` value quoted in README or the article
+rounds to *some* committed summary cell. It does not bind a value to the correct policy or
+column; the per-policy tables here and the spot checks above carry that binding. Extending the
+test to `(policy, metric) → value` pairs would need a structured claim table, so the limitation
+is recorded in `IMPROVEMENTS.md` rather than hidden.
+
 ## 12. Deviations, with their effect on the claim
 
 1. **The preregistered resolution was not confirmed.** The preregistration, following the
@@ -243,10 +266,15 @@ value is `(2.865260 + 0.841621) × 4.64 / √16,200`.
    that variance: the pooled Δ(2−0) standard error is 0.01371 at n = 97,200, implying a pooled
    standard deviation of 4.27, and the per-policy implied standard deviations run from 2.99 to
    5.34 (from the `se` column of `contrasts.csv` multiplied by √16,200). The primary resolution
-   is therefore the planning 0.135 bb/hand at σ = 4.64, and 0.0925 is not used. Effect: the
-   claim is more conservative, not more generous. At the largest realized per-policy σ (5.34)
-   the implied per-policy MDE is 0.156; the stated 0.135 is the design's planning figure and is
-   not a guarantee for every policy.
+   is therefore the planning 0.135 bb/hand at σ = 4.64, and 0.0925 is not used. This is the
+   owner's conservative ruling (R10): 0.135 is wider than the frozen 0.0925 and does not let the
+   campaign claim a finer resolution than the pilot promised. The realised per-policy MDEs,
+   `(2.865260 + 0.841621) × se`, are 0.106 Adaptive, 0.087 Aggressive, 0.126 Loose,
+   0.156 Mathematician, 0.137 Passive and 0.113 Tight, a range of 0.087–0.156 bb/hand. The
+   0.135 figure is the design's planning value, not a guarantee for every policy: four policies
+   are more precise and two less, and Mathematician's own η (+0.158) is essentially at its
+   realised MDE. Effect: the claim is more conservative than the frozen number, not more
+   generous, and the per-policy spread is stated wherever the resolution is used.
 2. **R3 and R5 disagree.** The Monte Carlo fidelity rule and the 200-iteration slot rule fail.
    Effect: no effect is claimed as established, per preregistration §9.
 3. **H4 is not a campaign-wide check.** The five-style preflop invariance is verified by
@@ -290,6 +318,13 @@ value is `(2.865260 + 0.841621) × 4.64 / √16,200`.
     arguments, so no artifact contains a machine-specific home prefix. Effect: no result
     changes, and the manifest is portable.
     `test_committed_artifacts_have_no_absolute_home_paths` guards this.
+13. **Timing units (fixed in code and docs).** The committed manifest's `seconds_per_hand`
+    is 12-worker wall time per hand-equivalent (0.397 ms), not per-core cost; the per-core value
+    is 4.76 ms. Earlier text compared the wall figure with the 17.4 ms planning cost and
+    overstated the gain. The docs now report wall throughput and per-core cost separately with
+    their arithmetic, and the driver writes `seconds_per_hand_wall` and
+    `seconds_per_hand_core`; calibration feeds its measured per-core cost to `size_blocks`.
+    Effect: no result changes; the per-core speed-up over planning is about 3.7×, not 44×.
 
 ## 13. Artifact map and regeneration
 

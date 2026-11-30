@@ -17,10 +17,12 @@ estimates, not a confidence interval and not a confirmed interval: each policy's
 (**+0.211 bb/hand, 95 % CI [+0.144, +0.278], n = 16,200**). The Monte Carlo fidelity check R3
 disagrees, so the value is reported, not established.
 
-The design's resolution at 80 % power is **0.135 bb/hand** (family A, Holm m = 12, planning
-σ = 4.64). The pilot-σ figure recorded in the frozen preregistration was not confirmed by the
-campaign variance and is not used; the realized variance implies a wider MDE for the
-widest policy (see `docs/results.md` §12.1).
+The preregistration froze a resolution of **0.0925 bb/hand** at the pilot σ = 3.1745. The
+campaign did not confirm that variance: the pooled standard deviation is 4.27 (per-policy
+2.99–5.34), so the primary resolution is the conservative planning figure **0.135 bb/hand** at
+σ = 4.64 (family A, Holm m = 12; owner ruling R10). The realised per-policy MDEs are
+**0.087–0.156 bb/hand**, widest for Mathematician, so 0.135 is not a guarantee for every policy.
+See `docs/results.md` §12.1.
 
 The pooled estimate, **+0.143 bb/hand (95 % CI [+0.117, +0.170], n = 97,200)**, is descriptive
 only. It mixes six policies and is never called the value of preflop knowledge.
@@ -83,11 +85,16 @@ make report    # rebuild figures and reports/*.html from committed summaries
 
 | Command | Measured wall time | Notes |
 |---|---|---|
-| `make test` | 15.1 s | 83 tests; 4 slow gates run separately |
+| `make test` | 22.7 s | 86 tests; 2 slow gates run separately |
 | `make smoke` | 5.7 s of manifest stages | 180 deals, 900 hand-equivalents, 1 worker |
 | `make full` | 580.4 s of non-overlapping manifest stages | 97,200 deals, 994,821.55 hand-equivalents, 12 workers |
-| `make verify` | 23.8 s | digest, estimates, family CIs, figures, 1-vs-4-worker hashes |
+| `make verify` | 25.2 s | digest, estimates, family CIs, figures, 1-vs-4-worker hashes |
 | `make report` | not measured in this run | figures and `reports/index.html` regenerate from the summaries; see `docs/results.md` §12.8 |
+
+The campaign's **0.397 ms per hand-equivalent is 12-worker wall throughput**
+(`394.63 × 1000 / 994,821.55`); the **per-core cost is 4.76 ms**
+(`394.63 × 12 / 994,821.55`), against the 3.016 ms one-worker calibration. Compare speed-ups
+per core: 17.4 / 4.76 ≈ 3.7×, not 17.4 / 0.397 ≈ 44×.
 
 `make full` calibrates cost on both tables first, recomputes the block count by the frozen
 rule, records the projection in the manifest, and refuses to start above 40 projected minutes.

@@ -20,10 +20,11 @@ Claims are narrowed to what each source supports. Zinkevich et al. is cited
 for CFR's convergence guarantee in two-player zero-sum games, which is why
 equilibrium is not the target in a six-player general-sum game against fixed
 opponents — not as a claim that CFR addresses the value of information.
-Kuhn and Southey et al. benchmark clairvoyance and belief-conditioned play in
-games far smaller than this one; neither prices a reveal in a six-way
-pot-limit game with four betting rounds. The article uses all nine rows; no
-reference was added after the 2026-11-29 verification.
+Kuhn benchmarks clairvoyance and Southey et al. study belief-conditioned play,
+both in games far smaller than this one; neither prices a reveal in a six-way
+pot-limit game with four betting rounds, and we located no such benchmark. The
+article uses all nine rows; no reference was added after the 2026-11-29
+verification.
 
 The upstream repository is the same owner's work (R1.1). It is not described
 as third-party MIT code anywhere; see `NOTICE`.

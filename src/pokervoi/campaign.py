@@ -551,7 +551,10 @@ def calibrate(config, master_seed: int, workers: int = 1) -> dict:
     """Measure cost/hand on both tables over 180 deals and re-price the blocks.
 
     The measurement includes the fork plays because the campaign runs them;
-    excluding them under-prices the run by roughly a tenth.
+    excluding them under-prices the run by roughly a tenth.  ``size_blocks``
+    budgets core-seconds, so it receives the per-core cost: wall time times the
+    worker count, divided by hand-equivalents.  The wall throughput is recorded
+    separately and is not a substitute for that figure.
     """
     import time
 
@@ -562,10 +565,13 @@ def calibrate(config, master_seed: int, workers: int = 1) -> dict:
     rows, _ = _run(5, workers, config, master_seed, tables=("A", "B"), with_forks=True)
     elapsed = time.perf_counter() - started
     hand_equivalents = sum(row["hand_equivalents"] for row in rows)
-    seconds_per_hand = elapsed / hand_equivalents
-    sizing = size_blocks(4.64, seconds_per_hand)
+    seconds_per_hand_wall = elapsed / hand_equivalents
+    seconds_per_hand_core = elapsed * workers / hand_equivalents
+    sizing = size_blocks(4.64, seconds_per_hand_core)
     return {
-        "seconds_per_hand": seconds_per_hand,
+        "seconds_per_hand_core": seconds_per_hand_core,
+        "seconds_per_hand_wall": seconds_per_hand_wall,
+        "workers": workers,
         "hand_equivalents": hand_equivalents,
         "elapsed_seconds": elapsed,
         "n_blocks": sizing.n_blocks,
