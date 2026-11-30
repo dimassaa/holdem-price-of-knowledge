@@ -151,13 +151,18 @@ def hand_score(cards7) -> int:
     return best
 
 
-def _straight_digit(mask):
-    """Highest straight in a rank bitmask as a score digit, or -1 (vectorized).
+# A 13-card rank set is a 13-bit mask, so all 8,192 possible masks fit in
+# small tables. Building them once turns the per-batch 13-iteration scans
+# (straight digit, kicker folds, popcount) into single gathers; the arithmetic
+# is identical to the scans it replaces, which is what keeps scores bit-exact.
+_MASK_DOMAIN = np.arange(1 << 13, dtype=np.int64)
+_RANK_INDEX = np.arange(13, dtype=np.int64)
+_RANK_BITS = np.left_shift(np.int64(1), _RANK_INDEX)
 
-    ``mask & mask>>1 & ... & mask>>4`` has bit i set iff ranks i..i+4 are all
-    present; i is the run's lowest bit, so its top rank digit is i+4. The wheel
-    is not contiguous in the mask and is checked explicitly (digit 3).
-    """
+
+def _build_straight_digits() -> np.ndarray:
+    """Highest straight in every 13-bit rank mask as a score digit, or -1."""
+    mask = _MASK_DOMAIN
     run = mask & (mask >> 1) & (mask >> 2) & (mask >> 3) & (mask >> 4)
     top = np.full(mask.shape, -1, dtype=np.int64)
     for b in range(13):
@@ -167,24 +172,34 @@ def _straight_digit(mask):
     return np.where(run > 0, top + 4, wheel)
 
 
-def _top_fold(mask, n):
-    """Fold the top ``n`` set-bit indices of ``mask`` into base-13 digits."""
-    out = np.zeros(mask.shape, dtype=np.int64)
-    got = np.zeros(mask.shape, dtype=np.int64)
-    for b in range(12, -1, -1):
-        take = (((mask >> b) & 1) == 1) & (got < n)
-        out = np.where(take, out * 13 + b, out)
-        got = np.where(take, got + 1, got)
-    return out
+def _build_top_folds() -> dict[int, np.ndarray]:
+    """Top-1/2/3/5 base-13 kicker folds for every rank mask."""
+    folds = {}
+    for n in (1, 2, 3, 5):
+        mask = _MASK_DOMAIN
+        folded = np.zeros(mask.shape, dtype=np.int64)
+        got = np.zeros(mask.shape, dtype=np.int64)
+        for b in range(12, -1, -1):
+            take = (((mask >> b) & 1) == 1) & (got < n)
+            folded = np.where(take, folded * 13 + b, folded)
+            got = np.where(take, got + 1, got)
+        folds[n] = folded
+    return folds
 
 
-def _popcount(mask):
-    """Number of set bits (13-bit masks; a suit holds at most seven cards)."""
+def _build_popcount() -> np.ndarray:
+    """Number of set bits in every 13-bit mask."""
+    mask = _MASK_DOMAIN
     out = np.zeros(mask.shape, dtype=np.int64)
     for _ in range(13):
         out += mask & 1
         mask = mask >> 1
     return out
+
+
+_STRAIGHT_DIGIT = _build_straight_digits()
+_TOP_FOLD = _build_top_folds()
+_POPCOUNT = _build_popcount()
 
 
 def score_batch(hands: np.ndarray) -> np.ndarray:
@@ -204,60 +219,54 @@ def score_batch(hands: np.ndarray) -> np.ndarray:
 
     ranks = hands >> 2          # id // 4 == rank - 2
     suits = hands & 3           # id % 4 == suit
-    bits = np.left_shift(np.int64(1), ranks)
-    suit_masks = []
-    for s in range(4):
-        m = np.zeros(n, dtype=np.int64)
-        for i in range(7):
-            m = m | np.where(suits[:, i] == s, bits[:, i], 0)
-        suit_masks.append(m)
-    m0, m1, m2, m3 = suit_masks
+    # One bincount builds the (n, suit, rank) count tensor. ``rows`` offsets
+    # each hand by 52 slots, so a flat histogram reshapes losslessly.
+    rows = np.arange(n, dtype=np.int64)[:, None]
+    flat = (rows * 52 + suits * 13 + ranks).ravel()
+    counts = np.bincount(flat, minlength=n * 52).reshape(n, 4, 13)
+    suit_masks = counts @ _RANK_BITS          # (n, 4): rank bits held per suit
+    m0, m1, m2, m3 = suit_masks.T
     allmask = m0 | m1 | m2 | m3
 
-    sf = _straight_digit(m0)
-    for m in (m1, m2, m3):
-        sf = np.maximum(sf, _straight_digit(m))
-    straight = _straight_digit(allmask)
+    sf = _STRAIGHT_DIGIT[m0]
+    sf = np.maximum(sf, _STRAIGHT_DIGIT[m1])
+    sf = np.maximum(sf, _STRAIGHT_DIGIT[m2])
+    sf = np.maximum(sf, _STRAIGHT_DIGIT[m3])
+    straight = _STRAIGHT_DIGIT[allmask]
 
-    counts = np.zeros((n, 13), dtype=np.int64)
-    for m in suit_masks:
-        for b in range(13):
-            counts[:, b] += (m >> b) & 1
-
-    quad = np.full(n, -1, dtype=np.int64)
-    t1 = np.full(n, -1, dtype=np.int64)
-    t2 = np.full(n, -1, dtype=np.int64)
-    p1 = np.full(n, -1, dtype=np.int64)
-    p2 = np.full(n, -1, dtype=np.int64)
-    for b in range(12, -1, -1):
-        c = counts[:, b]
-        quad = np.where(c >= 4, b, quad)
-        is_trip = c == 3
-        is_pair = c == 2
-        new_t1 = np.where(is_trip & (t1 < 0), b, t1)
-        t2 = np.where(is_trip & (t1 >= 0) & (t2 < 0), b, t2)
-        t1 = new_t1
-        new_p1 = np.where(is_pair & (p1 < 0), b, p1)
-        p2 = np.where(is_pair & (p1 >= 0) & (p2 < 0), b, p2)
-        p1 = new_p1
+    rank_counts = counts.sum(axis=1)
+    quad = np.where(rank_counts >= 4, _RANK_INDEX, -1).max(axis=1)
+    trip_mask = rank_counts == 3
+    trip_ranks = np.where(trip_mask, _RANK_INDEX, -1)
+    t1 = trip_ranks.max(axis=1)
+    t2 = np.where(
+        trip_mask & (_RANK_INDEX != t1[:, None]), _RANK_INDEX, -1
+    ).max(axis=1)
+    pair_mask = rank_counts == 2
+    pair_ranks = np.where(pair_mask, _RANK_INDEX, -1)
+    p1 = pair_ranks.max(axis=1)
+    p2 = np.where(
+        pair_mask & (_RANK_INDEX != p1[:, None]), _RANK_INDEX, -1
+    ).max(axis=1)
 
     safe_quad = np.maximum(quad, 0)
     safe_t1 = np.maximum(t1, 0)
     safe_p1 = np.maximum(p1, 0)
     safe_p2 = np.maximum(p2, 0)
 
-    kick_quad = _top_fold(allmask ^ np.left_shift(np.int64(1), safe_quad), 1)
+    kick_quad = _TOP_FOLD[1][allmask ^ np.left_shift(np.int64(1), safe_quad)]
     pair = np.where(t2 >= 0, t2, p1)
-    kick_trip = _top_fold(allmask ^ np.left_shift(np.int64(1), safe_t1), 2)
-    kick_two = _top_fold(
-        allmask ^ np.left_shift(np.int64(1), safe_p1) ^ np.left_shift(np.int64(1), safe_p2), 1
-    )
-    kick_pair = _top_fold(allmask ^ np.left_shift(np.int64(1), safe_p1), 3)
+    kick_trip = _TOP_FOLD[2][allmask ^ np.left_shift(np.int64(1), safe_t1)]
+    kick_two = _TOP_FOLD[1][
+        allmask ^ np.left_shift(np.int64(1), safe_p1) ^ np.left_shift(np.int64(1), safe_p2)
+    ]
+    kick_pair = _TOP_FOLD[3][allmask ^ np.left_shift(np.int64(1), safe_p1)]
 
     flush = np.full(n, -1, dtype=np.int64)
-    for m in suit_masks:
-        v = _top_fold(m, 5)
-        flush = np.where(_popcount(m) >= 5, np.maximum(flush, v), flush)
+    for s in range(4):
+        m = suit_masks[:, s]
+        v = _TOP_FOLD[5][m]
+        flush = np.where(_POPCOUNT[m] >= 5, np.maximum(flush, v), flush)
 
     c8 = 8 * CAT_WEIGHT + sf * (13**4)
     c7 = 7 * CAT_WEIGHT + quad * (13**4) + kick_quad * (13**3)
@@ -267,7 +276,7 @@ def score_batch(hands: np.ndarray) -> np.ndarray:
     c3 = 3 * CAT_WEIGHT + t1 * (13**4) + kick_trip * (13**2)
     c2 = 2 * CAT_WEIGHT + p1 * (13**4) + p2 * (13**3) + kick_two * (13**2)
     c1 = 1 * CAT_WEIGHT + p1 * (13**4) + kick_pair * 13
-    c0 = _top_fold(allmask, 5)
+    c0 = _TOP_FOLD[5][allmask]
 
     conditions = [
         sf >= 0,

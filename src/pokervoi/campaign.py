@@ -504,14 +504,18 @@ def write_manifest(path: Path, payload: dict) -> None:
 
 
 def calibrate(config, master_seed: int, workers: int = 1) -> dict:
-    """Measure cost/hand on both tables over 180 deals and re-price the blocks."""
+    """Measure cost/hand on both tables over 180 deals and re-price the blocks.
+
+    The measurement includes the fork plays because the campaign runs them;
+    excluding them under-prices the run by roughly a tenth.
+    """
     import time
 
     from pokervoi.pilot import size_blocks
     from pokervoi.runner import run_campaign as _run
 
     started = time.perf_counter()
-    rows, _ = _run(5, workers, config, master_seed, tables=("A", "B"), with_forks=False)
+    rows, _ = _run(5, workers, config, master_seed, tables=("A", "B"), with_forks=True)
     elapsed = time.perf_counter() - started
     hand_equivalents = sum(row["hand_equivalents"] for row in rows)
     seconds_per_hand = elapsed / hand_equivalents
@@ -543,22 +547,30 @@ def audit_mc(config, master_seed: int, n_deals: int, iterations=(1600, 200)) -> 
         threshold = audit_threshold(json.loads(pilot_meta.read_text(encoding="utf-8"))["pilot_agreement"])
     for deal_id in ids:
         deal = make_deal(deal_id, master_seed)
+        # Equity is deterministic for a fixed MC budget, so cache hits across
+        # arms (and the repeated 1,600-iteration pair below) return the same
+        # bits. A separate cache per budget is mandatory: results from 400
+        # iterations must never be reused at 1,600.
+        caches: dict[int, dict] = {}
         fast = {}
         for arm in ("k0", "k1a", "k1b", "k2"):
             set_mc_iterations(400)
-            fast[arm] = play_arm(deal, "A", arm, config, master_seed)
+            fast[arm] = play_arm(deal, "A", arm, config, master_seed,
+                                 equity_cache=caches.setdefault(400, {}))
         for arm in ("k0", "k1a", "k1b", "k2"):
             for it in iterations:
                 set_mc_iterations(it)
-                slow = play_arm(deal, "A", arm, config, master_seed)
+                slow = play_arm(deal, "A", arm, config, master_seed,
+                                equity_cache=caches.setdefault(it, {}))
                 c, d = slot_counts(slow.focal_slots, fast[arm].focal_slots)
                 totals[str(it)][0] += c
                 totals[str(it)][1] += d
         focal = deal.focal_seat
         d400.append(fast["k2"].result.stacks_after[focal] - fast["k0"].result.stacks_after[focal])
+        primary_cache = caches.setdefault(iterations[0], {})
         set_mc_iterations(iterations[0])
-        slow2 = play_arm(deal, "A", "k2", config, master_seed)
-        slow0 = play_arm(deal, "A", "k0", config, master_seed)
+        slow2 = play_arm(deal, "A", "k2", config, master_seed, equity_cache=primary_cache)
+        slow0 = play_arm(deal, "A", "k0", config, master_seed, equity_cache=primary_cache)
         d_slow.append(slow2.result.stacks_after[focal] - slow0.result.stacks_after[focal])
     set_mc_iterations(config.mc_iterations)
     agreement = {key: (comp - chg) / comp if comp else 0.0

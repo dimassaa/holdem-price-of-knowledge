@@ -1,6 +1,6 @@
 {
   "commands": [
-    "/home/dimass/opencode/29/repos/holdem-price-of-knowledge/.venv/bin/python scripts/run_campaign.py --smoke --workers 1 --out artifacts/smoke"
+    "/home/dimass/opencode/29/repos/holdem-price-of-knowledge/.venv/bin/python scripts/run_campaign.py --full --workers 12 --out artifacts"
   ],
   "config": {
     "bb": 2,
@@ -11,7 +11,7 @@
     "num_players": 6,
     "sb": 1
   },
-  "config_digest": "49d041c51fe71a2e",
+  "config_digest": "e63a49d0c7caef03",
   "design": {
     "arms": [
       "k0",
@@ -24,7 +24,7 @@
     "bootstrap_resamples": 10000,
     "contract": "v2-leak-closed",
     "master_seed": 20261129,
-    "n_blocks": 5,
+    "n_blocks": 2700,
     "placebo": true,
     "reveal_streets": [
       0,
@@ -33,27 +33,46 @@
       3
     ],
     "tables": [
-      "A"
+      "A",
+      "B"
     ]
   },
-  "git_sha": "e485c4dc8f4228af07abfa5e8766206d9510c5c4",
-  "hand_equivalents": 900.0,
+  "git_sha": "95fb5e50b7413115021478fd41f00ce445252084",
+  "hand_equivalents": 994821.55,
   "master_seed": 20261129,
-  "mode": "smoke",
-  "n_blocks": 5,
+  "mode": "full",
+  "n_blocks": 2700,
   "numpy": "2.5.5",
   "preflop_table_sha256": "25383f7a771dd622d4ae349d32935649fae7a2e6a5afc25b72469695ed62e102",
   "prereg_commit": "424e8484d02e38f27cd489429e464b460cbbb536",
   "python": "3.12.14",
-  "resamples": 2000,
-  "rows": 900,
-  "seconds_per_hand": 0.017567283430000014,
-  "smoke": true,
+  "resamples": 10000,
+  "rows": 1190787,
+  "seconds_per_hand": 0.00039668747247282704,
+  "smoke": false,
   "tables": [
-    "A"
+    "A",
+    "B"
   ],
   "timings": {
-    "analysis_seconds": 2.7187709000002087,
-    "campaign_seconds": 15.810555087000012
-  }
+    "ablation_seconds": 7.135011083000791,
+    "analysis_seconds": 137.24629183599973,
+    "audit_seconds": 49.52150568899924,
+    "calibration": {
+      "elapsed_seconds": 5.591331945999627,
+      "hand_equivalents": 1854.15,
+      "n_blocks": 15579,
+      "n_blocks_chosen": 2700,
+      "projected_minutes": 39.77534604261937,
+      "resolution_bb": 0.13513539568425875,
+      "seconds_per_hand": 0.003015576919882225,
+      "underpowered": false
+    },
+    "campaign_seconds": 394.63324623100016,
+    "sessions_seconds": 15.329665588000353,
+    "summaries_seconds": 79.60066090699911,
+    "write_bundle_seconds": 13.893818247999661,
+    "write_seconds": 13.67784370100162
+  },
+  "workers": 12
 }

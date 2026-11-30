@@ -2,6 +2,10 @@
 
 PY := .venv/bin/python
 export MPLBACKEND := Agg
+# The campaign is CPU-bound and block-independent; the driver's default is one
+# worker for reproducibility of ad-hoc runs, so the full target must opt in to
+# every core. This single flag was the cause of the aborted 2,700-block run.
+FULL_WORKERS ?= $(shell nproc)
 
 setup:
 	uv venv --python 3.12 --clear .venv
@@ -14,7 +18,7 @@ smoke:
 	$(PY) scripts/run_campaign.py --smoke --workers 1 --out artifacts/smoke
 
 full:
-	$(PY) scripts/run_campaign.py --full --out artifacts
+	$(PY) scripts/run_campaign.py --full --workers $(FULL_WORKERS) --out artifacts
 
 verify:
 	$(PY) -m pokervoi.verify --auto

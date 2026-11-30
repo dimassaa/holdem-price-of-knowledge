@@ -191,7 +191,9 @@ def verify_figures(out_dir: Path, expected: int = 7) -> list[str]:
     for path in figures:
         if path.stat().st_size == 0:
             problems.append(f"{path.name} is empty")
-    browser = out_dir / "reports" / "scenario-browser.html"
+    browser = Path("reports") / "scenario-browser.html"
+    if out_dir.resolve() != Path("artifacts").resolve():
+        browser = out_dir / "reports" / "scenario-browser.html"
     if not browser.is_file():
         problems.append("reports/scenario-browser.html missing")
     return problems

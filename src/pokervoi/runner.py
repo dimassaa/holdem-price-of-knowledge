@@ -12,6 +12,7 @@ into the committed summaries.
 """
 
 from dataclasses import dataclass, field
+import time
 
 from pokervoi.actions import BET, FOLD, RAISE, Action
 from pokervoi.belief import PublicView, make_oracle, observe, set_mc_iterations, state_key
@@ -78,6 +79,7 @@ def play_arm(
     start_snapshot: Snapshot | None = None,
     measure_instrument: bool = False,
     decide_factory=None,
+    equity_cache: dict | None = None,
 ) -> ArmPlay:
     """Play one arm of one deal.
 
@@ -108,7 +110,8 @@ def play_arm(
         this_known = known if is_focal else ()
         this_target = target if is_focal else -1
         seed_key = (master_seed, deal.deal, state.round_idx, idx, salt)
-        oracle = make_oracle(view, seed_key, this_known, this_target, counter=queries)
+        oracle = make_oracle(view, seed_key, this_known, this_target, counter=queries,
+                             equity_cache=equity_cache)
         if is_focal and not target_live["done"]:
             target_live["value"] = int(not state.seats[designated].folded)
             target_live["done"] = True
@@ -217,6 +220,9 @@ def run_deal(deal: Deal, config: Config, master_seed: int, tables=("A", "B"),
     """Play every arm of one deal; return (summary rows, decision rows)."""
     rows: list[dict] = []
     decision_rows: list[dict] = []
+    # One cache per deal: the arms replay shared public states, and the oracle
+    # is a deterministic function of the state, so recomputing is pure waste.
+    equity_cache: dict = {}
     for table in tables:
         plays: dict[str, ArmPlay] = {}
         arms = [arm for arm in ARM_ORDER if arm != "placebo" or (with_placebo and table == "A")]
@@ -224,6 +230,7 @@ def run_deal(deal: Deal, config: Config, master_seed: int, tables=("A", "B"),
             plays[arm] = play_arm(
                 deal, table, arm, config, master_seed,
                 capture_snapshots=(arm == "k0" and with_forks),
+                equity_cache=equity_cache,
             )
             rows.append(_row(deal, table, plays[arm], "full"))
 
@@ -233,6 +240,7 @@ def run_deal(deal: Deal, config: Config, master_seed: int, tables=("A", "B"),
                 fork = play_arm(
                     deal, table, "k2", config, master_seed,
                     reveal_street=street, start_snapshot=snap,
+                    equity_cache=equity_cache,
                 )
                 fork_baseline = (
                     k0.result.stacks_after[deal.focal_seat]
@@ -259,6 +267,13 @@ def run_deal(deal: Deal, config: Config, master_seed: int, tables=("A", "B"),
     return rows, decision_rows
 
 
+def _run_ids_task(task):
+    """Pool entry point for one chunk; returns its deal count for progress."""
+    ids, config, master_seed, tables, with_forks, with_placebo = task
+    rows, decisions = _run_ids(ids, config, master_seed, tables, with_forks, with_placebo)
+    return len(ids), rows, decisions
+
+
 def run_campaign(
     n_blocks: int,
     workers: int,
@@ -269,29 +284,53 @@ def run_campaign(
     with_forks: bool = True,
     with_placebo: bool = True,
     deal_ids: range | None = None,
+    progress=None,
 ) -> tuple[list[dict], list[dict]]:
     """Run every deal of the campaign and return rows in deterministic order.
 
     Workers only change wall-clock time: every deal is independently seeded and
     rows are sorted by (deal, table, arm) before being returned, so the
     committed bytes are worker-count invariant.
+
+    ``progress(done_deals, total_deals, elapsed_seconds)`` fires once per
+    completed chunk in both the serial and the pooled path. It is the driver's
+    only visibility into a multi-thousand-block run, so callers can print the
+    live deals/s and extrapolate the remaining wall clock.
     """
     config = config or Config()
     set_mc_iterations(config.mc_iterations)
     ids = list(deal_ids) if deal_ids is not None else list(range(n_blocks * 36))
+    chunks = [ids[i : i + 36] for i in range(0, len(ids), 36)]
+    started = time.perf_counter()
+    done = 0
+
     if workers <= 1:
-        blocks = [_run_ids(ids, config, master_seed, tables, with_forks, with_placebo)]
+        blocks = []
+        for chunk in chunks:
+            result = _run_ids(chunk, config, master_seed, tables, with_forks, with_placebo)
+            blocks.append((len(chunk), *result))
+            done += len(chunk)
+            if progress is not None:
+                progress(done, len(ids), time.perf_counter() - started)
     else:
         import multiprocessing as mp
 
-        chunks = [ids[i : i + 36] for i in range(0, len(ids), 36)]
+        tasks = [
+            (chunk, config, master_seed, tables, with_forks, with_placebo)
+            for chunk in chunks
+        ]
+        blocks = []
+        # Unordered completion is fine: rows are sorted below, so the bytes do
+        # not depend on which worker returns first. It is the only way to see
+        # per-chunk progress while the pool is still running.
         with mp.Pool(processes=workers) as pool:
-            blocks = pool.starmap(
-                _run_ids,
-                [(chunk, config, master_seed, tables, with_forks, with_placebo) for chunk in chunks],
-            )
-    rows = [row for block in blocks for row in block[0]]
-    decisions = [row for block in blocks for row in block[1]]
+            for size, block_rows, block_decisions in pool.imap_unordered(_run_ids_task, tasks):
+                blocks.append((size, block_rows, block_decisions))
+                done += size
+                if progress is not None:
+                    progress(done, len(ids), time.perf_counter() - started)
+    rows = [row for _, block, _ in blocks for row in block]
+    decisions = [row for _, _, block in blocks for row in block]
     rows.sort(key=lambda r: (r["deal"], r["table"], r["arm"]))
     decisions.sort(key=lambda r: (r["deal"], r["table"], r["arm_pair"]))
     return rows, decisions

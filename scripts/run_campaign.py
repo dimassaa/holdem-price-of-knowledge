@@ -71,6 +71,7 @@ def main() -> int:
     parser.add_argument("--no-sessions", action="store_true")
     parser.add_argument("--seed", type=int, default=20261129)
     args = parser.parse_args()
+    run_started = time.perf_counter()
 
     if args.smoke:
         n_blocks, tables, out, mode = 5, ("A",), Path("artifacts/smoke"), "smoke"
@@ -87,8 +88,28 @@ def main() -> int:
     timings = {}
     commands = [" ".join([sys.executable, "scripts/run_campaign.py", *sys.argv[1:]])]
 
+    def log_stage(name: str, seconds: float, detail: str = "") -> None:
+        print(f"[stage] {name}: {seconds:.1f}s {detail}".rstrip(), flush=True)
+
+    def log_progress(done: int, total: int, elapsed: float) -> None:
+        rate = done / elapsed if elapsed > 0 else 0.0
+        eta = (total - done) / rate if rate > 0 else 0.0
+        print(
+            f"[campaign] deals={done}/{total} elapsed={elapsed:.1f}s "
+            f"rate={rate:.2f} deals/s eta={eta / 60:.1f}min",
+            flush=True,
+        )
+
     if args.full:
-        calibration = calibrate(config, args.seed, workers)
+        print(f"[full] calibrated campaign: blocks={n_blocks} workers={workers}", flush=True)
+        cal_started = time.perf_counter()
+        calibration = calibrate(config, args.seed, 1)
+        log_stage(
+            "calibration", time.perf_counter() - cal_started,
+            f"ms_per_hand={calibration['seconds_per_hand'] * 1000:.2f} "
+            f"projected={calibration['projected_minutes']:.1f}min "
+            f"projected_blocks={calibration['n_blocks']}",
+        )
         timings["calibration"] = calibration
         if calibration["projected_minutes"] > 40.0:
             print(
@@ -108,27 +129,47 @@ def main() -> int:
     started = time.perf_counter()
     rows, decision_rows = run_campaign(
         n_blocks, workers, config, args.seed, tables=tables, with_forks=not args.smoke,
+        progress=log_progress if mode == "full" else None,
     )
     elapsed = time.perf_counter() - started
     timings["campaign_seconds"] = elapsed
+    hand_equivalents = sum(row["hand_equivalents"] for row in rows)
+    log_stage(
+        "campaign", elapsed,
+        f"deals={len({row['deal'] for row in rows})} rows={len(rows)} "
+        f"rate={len({row['deal'] for row in rows}) / elapsed:.2f} deals/s "
+        f"ms_per_hand={elapsed / hand_equivalents * 1000:.2f}",
+    )
 
+    started_sessions = time.perf_counter()
     if args.full and not args.no_sessions:
-        started_sessions = time.perf_counter()
         sessions = run_sessions(40, 500, workers, args.seed, config)
-        timings["sessions_seconds"] = time.perf_counter() - started_sessions
         write_csv(out / "summaries" / "sessions.csv", SESSIONS_COLUMNS, sessions)
     else:
         write_csv(out / "summaries" / "sessions.csv", SESSIONS_COLUMNS, [])
+    timings["sessions_seconds"] = time.perf_counter() - started_sessions
+    log_stage("sessions", timings["sessions_seconds"])
 
+    started_writes = time.perf_counter()
     write_csv(out / "summaries" / "deals.csv", DEALS_COLUMNS, rows)
     write_csv(out / "summaries" / "decisions.csv", DECISIONS_COLUMNS, decision_rows)
+    timings["write_seconds"] = time.perf_counter() - started_writes
+    log_stage("write_rows", timings["write_seconds"], f"rows={len(rows)}")
 
     resamples = args.resamples or (2000 if args.smoke else design.bootstrap_resamples)
     started_analysis = time.perf_counter()
     bundle = build_summaries(rows, decision_rows, args.seed, design, resamples)
+    timings["summaries_seconds"] = time.perf_counter() - started_analysis
+    log_stage("summaries", timings["summaries_seconds"])
     if args.full:
+        started_audit = time.perf_counter()
         bundle.audit = audit_mc(config, args.seed, n_blocks * 36)
+        timings["audit_seconds"] = time.perf_counter() - started_audit
+        log_stage("audit_mc", timings["audit_seconds"])
+        started_ablation = time.perf_counter()
         ablate = ablation(config, args.seed)
+        timings["ablation_seconds"] = time.perf_counter() - started_ablation
+        log_stage("ablation", timings["ablation_seconds"])
         bundle.robustness = [r for r in bundle.robustness
                              if r["check"] not in ("R3", "R5", "R6")]
         bundle.robustness.append({
@@ -154,9 +195,11 @@ def main() -> int:
         })
         bundle.robustness.extend(r7_rows(rows, bundle.styles))
     timings["analysis_seconds"] = time.perf_counter() - started_analysis
+    started_bundle = time.perf_counter()
     write_bundle(bundle, out / "summaries")
+    timings["write_bundle_seconds"] = time.perf_counter() - started_bundle
+    log_stage("write_bundle", timings["write_bundle_seconds"])
 
-    hand_equivalents = sum(row["hand_equivalents"] for row in rows)
     payload = manifest_payload(
         config, design, args.seed, mode, commands, timings,
         prereg_commit=_git_prereg_commit(),
@@ -169,6 +212,7 @@ def main() -> int:
             "seconds_per_hand": elapsed / hand_equivalents if hand_equivalents else None,
             "resamples": resamples,
             "smoke": bool(args.smoke),
+            "workers": workers,
             "preflop_table_sha256": (ROOT / "artifacts" / "preflop_equity.npz.sha256")
             .read_text(encoding="utf-8").strip()
             if (ROOT / "artifacts" / "preflop_equity.npz.sha256").is_file() else "",
@@ -179,14 +223,18 @@ def main() -> int:
     if not args.no_report:
         from pokervoi.report import build_report
 
+        started_report = time.perf_counter()
         top_level = Path("reports") if mode == "full" else None
         build_report(out, include_browser=True, report_dir=top_level)
+        timings["report_seconds"] = time.perf_counter() - started_report
+        log_stage("report", timings["report_seconds"])
 
     deals_played = len({row["deal"] for row in rows})
     print(
         f"{mode}: deals={deals_played} rows={len(rows)} "
         f"seconds_per_hand={payload['seconds_per_hand']:.5f} out={out}"
     )
+    print(f"[stage] total: {time.perf_counter() - run_started:.1f}s", flush=True)
     return 0
 
 

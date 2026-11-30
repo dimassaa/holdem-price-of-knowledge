@@ -256,6 +256,7 @@ def make_oracle(
     known: tuple[int, ...] = (),
     target: int = -1,
     counter: list | None = None,
+    equity_cache: dict | None = None,
 ) -> EquityOracle:
     """Return a sealed oracle for one decision.
 
@@ -263,6 +264,13 @@ def make_oracle(
     for the primary arms and 1 for the placebo. The per-call state hash adds
     the board, pot, to_call, live bitmap, own hole and opponent count, so
     identical states get identical uniform keys in every arm.
+
+    ``equity_cache`` optionally memoizes ``equity`` results for one deal. The
+    cache key is the complete RNG input (seed key, revealed set, target-live
+    flag, state hash), so a hit returns the exact bytes the Monte Carlo would
+    have produced; it never changes a decision, only how often the same
+    deterministic query is recomputed across arms. Callers must pass a fresh
+    dict per deal (and per MC budget) so results cannot leak across budgets.
     """
     master_seed, deal, street, seat, salt = seed_key
     known = tuple(int(c) for c in known)
@@ -274,7 +282,6 @@ def make_oracle(
             if counter is not None:
                 counter[0] += 1
             key = state_key(public, hole, n_opp)
-            rng = np.random.default_rng(subseed(master_seed, 3, deal, street, seat, key, salt))
             # A placebo reveal is a card the focal seat already holds: the
             # posterior must equal k = 0 exactly, so it is never conditioned.
             # A reveal of a folded target also draws unconditioned opponents.
@@ -285,9 +292,18 @@ def make_oracle(
                 and 0 <= target < len(public.live)
                 and public.live[target]
             )
-            return belief_equity(
+            cache_key = (seed_key, known, target_live, key)
+            if equity_cache is not None:
+                cached = equity_cache.get(cache_key)
+                if cached is not None:
+                    return cached
+            rng = np.random.default_rng(subseed(master_seed, 3, deal, street, seat, key, salt))
+            value = belief_equity(
                 hole, board, n_opp, rng, _MC_ITERATIONS[0], known=known, target_live=target_live
             )
+            if equity_cache is not None:
+                equity_cache[cache_key] = value
+            return value
 
         def pot_odds(self) -> float:
             denom = public.pot + public.to_call

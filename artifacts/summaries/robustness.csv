@@ -1,0 +1,36 @@
+check,style,value,ci_lo,ci_hi,agree,detail
+R1,Adaptive,0.07441358025,0.04152546296,0.1539047068,1,even_blocks_full=0.0971296
+R1,Adaptive,0.119845679,0.04152546296,0.1539047068,1,odd_blocks_full=0.0971296
+R1,Aggressive,0.09737654321,0.07901118827,0.1710061728,1,odd_blocks_full=0.125046
+R1,Aggressive,0.1527160494,0.07901118827,0.1710061728,1,even_blocks_full=0.125046
+R1,Loose,0.1705555556,0.1436871142,0.2781188272,1,odd_blocks_full=0.211343
+R1,Loose,0.2521296296,0.1436871142,0.2781188272,1,even_blocks_full=0.211343
+R1,Mathematician,0.136409465,0.07263876029,0.2398544239,1,even_blocks_full=0.157521
+R1,Mathematician,0.1786316872,0.07263876029,0.2398544239,1,odd_blocks_full=0.157521
+R1,Passive,0.1526851852,0.1052608025,0.2486728395,1,odd_blocks_full=0.175633
+R1,Passive,0.1985802469,0.1052608025,0.2486728395,1,even_blocks_full=0.175633
+R1,Tight,0.05895061728,0.03384220679,0.1529791667,1,even_blocks_full=0.0912191
+R1,Tight,0.1234876543,0.03384220679,0.1529791667,1,odd_blocks_full=0.0912191
+R2,Adaptive,6.19488189,0,0.01567901235,1,P(nonzero)=0.015679
+R2,Aggressive,5.221005155,0,0.02395061728,1,P(nonzero)=0.0239506
+R2,Loose,4.80863764,0,0.04395061728,1,P(nonzero)=0.0439506
+R2,Mathematician,1.940557668,0,0.08117283951,1,P(nonzero)=0.0811728
+R2,Passive,6.267070485,0,0.02802469136,1,P(nonzero)=0.0280247
+R2,Tight,5.887450199,0,0.01549382716,1,P(nonzero)=0.0154938
+R3,all,0.3559670782,0.1131687243,,0,1600 vs 400 iterations on the 1 % audit
+R4,all,,,,not_run,mis-specified-belief upper bound deferred; see IMPROVEMENTS.md
+R5,all,0.9878387769,,,0,200-iteration slot agreement
+R6,all,0,,,descriptive,with=-0.122222 without=-0.122222
+R7,Adaptive,0.00504587156,,,descriptive,target_live=0, n=5995
+R7,Adaptive,0.1512248898,,,descriptive,target_live=1, n=10205
+R7,Aggressive,0.02514955919,,,descriptive,target_live=0, n=6352
+R7,Aggressive,0.1894800975,,,descriptive,target_live=1, n=9848
+R7,Loose,-0.01369763734,,,descriptive,target_live=0, n=6899
+R7,Loose,0.3782657779,,,descriptive,target_live=1, n=9301
+R7,Mathematician,0.02045340472,,,descriptive,target_live=0, n=5977
+R7,Mathematician,0.2376585477,,,descriptive,target_live=1, n=10223
+R7,Passive,-0.02965201764,,,descriptive,target_live=0, n=6121
+R7,Passive,0.3003026094,,,descriptive,target_live=1, n=10079
+R7,Tight,-0.0190304794,,,descriptive,target_live=0, n=6529
+R7,Tight,0.1656498811,,,descriptive,target_live=1, n=9671
+R7,all,,,,not_run,target_live split runs in full mode
