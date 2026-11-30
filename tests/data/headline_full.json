@@ -1,0 +1,150 @@
+{
+  "placebo_pooled": {
+    "ci_hi": 0.05484096365,
+    "ci_lo": -0.002615290638,
+    "equivalent": 1,
+    "estimate_bb": 0.02635202332,
+    "margin": 0.06,
+    "n_deals": 97200,
+    "p_hi": 0.0104,
+    "p_lo": 0.0,
+    "rate": 0.01369641657
+  },
+  "pooled_k2_0": {
+    "ci_hi": 0.1702567087,
+    "ci_lo": 0.1166602795,
+    "estimate_bb": 0.1429818244,
+    "n_deals": 97200,
+    "se": 0.01371012185
+  },
+  "streets": {
+    "0|common": {
+      "ci_hi": 0.5533373757,
+      "ci_lo": 0.1840660899,
+      "estimate_bb": 0.3707766194,
+      "n_deals": 6906,
+      "se": 0.09323168914
+    },
+    "0|nested": {
+      "ci_hi": 0.2398544239,
+      "ci_lo": 0.07263876029,
+      "estimate_bb": 0.1575205761,
+      "n_deals": 16200,
+      "se": 0.04195641004
+    },
+    "1|common": {
+      "ci_hi": 0.3121235158,
+      "ci_lo": 0.1605849986,
+      "estimate_bb": 0.2353750362,
+      "n_deals": 6906,
+      "se": 0.03911877476
+    },
+    "2|common": {
+      "ci_hi": 0.20445989,
+      "ci_lo": 0.09730668983,
+      "estimate_bb": 0.1505212858,
+      "n_deals": 6906,
+      "se": 0.02732964342
+    },
+    "3|common": {
+      "ci_hi": 0.09216804228,
+      "ci_lo": 0.03315957139,
+      "estimate_bb": 0.06161309007,
+      "n_deals": 6906,
+      "se": 0.01499216086
+    },
+    "slope|common": {
+      "ci_hi": -0.04483845569,
+      "ci_lo": -0.156292445,
+      "estimate_bb": -0.1014369248,
+      "n_deals": 6906,
+      "se": 0.02840237882
+    }
+  },
+  "styles": {
+    "Adaptive": {
+      "decision_change_rate": 0.01134157945,
+      "delta_1_0_bb": 0.04676183128,
+      "delta_1_0_ci_hi": 0.08530131173,
+      "delta_1_0_ci_lo": 0.009737204218,
+      "delta_2_1_bb": 0.05036779835,
+      "delta_2_1_ci_hi": 0.0957648534,
+      "delta_2_1_ci_lo": 0.005754115226,
+      "eta_bb": 0.09712962963,
+      "eta_ci_hi": 0.1539047068,
+      "eta_ci_lo": 0.04152546296,
+      "informative": 1,
+      "n_deals": 16200
+    },
+    "Aggressive": {
+      "decision_change_rate": 0.01537421261,
+      "delta_1_0_bb": 0.01872685185,
+      "delta_1_0_ci_hi": 0.05546450617,
+      "delta_1_0_ci_lo": -0.01873688272,
+      "delta_2_1_bb": 0.1063194444,
+      "delta_2_1_ci_hi": 0.1415895062,
+      "delta_2_1_ci_lo": 0.07192901235,
+      "eta_bb": 0.1250462963,
+      "eta_ci_hi": 0.1710061728,
+      "eta_ci_lo": 0.07901118827,
+      "informative": 1,
+      "n_deals": 16200
+    },
+    "Loose": {
+      "decision_change_rate": 0.02396373057,
+      "delta_1_0_bb": 0.08077160494,
+      "delta_1_0_ci_hi": 0.1290821759,
+      "delta_1_0_ci_lo": 0.03372569444,
+      "delta_2_1_bb": 0.1305709877,
+      "delta_2_1_ci_hi": 0.1787197145,
+      "delta_2_1_ci_lo": 0.08289197531,
+      "eta_bb": 0.2113425926,
+      "eta_ci_hi": 0.2781188272,
+      "eta_ci_lo": 0.1436871142,
+      "informative": 1,
+      "n_deals": 16200
+    },
+    "Mathematician": {
+      "decision_change_rate": 0.05701133144,
+      "delta_1_0_bb": 0.08883487654,
+      "delta_1_0_ci_hi": 0.1542214506,
+      "delta_1_0_ci_lo": 0.02191499486,
+      "delta_2_1_bb": 0.06868569959,
+      "delta_2_1_ci_hi": 0.1379039352,
+      "delta_2_1_ci_lo": -0.003140432099,
+      "eta_bb": 0.1575205761,
+      "eta_ci_hi": 0.2398544239,
+      "eta_ci_lo": 0.07263876029,
+      "informative": 1,
+      "n_deals": 16200
+    },
+    "Passive": {
+      "decision_change_rate": 0.01966738973,
+      "delta_1_0_bb": 0.02512345679,
+      "delta_1_0_ci_hi": 0.07312596451,
+      "delta_1_0_ci_lo": -0.02132060185,
+      "delta_2_1_bb": 0.1505092593,
+      "delta_2_1_ci_hi": 0.2118308256,
+      "delta_2_1_ci_lo": 0.09087114198,
+      "eta_bb": 0.175632716,
+      "eta_ci_hi": 0.2486728395,
+      "eta_ci_lo": 0.1052608025,
+      "informative": 1,
+      "n_deals": 16200
+    },
+    "Tight": {
+      "decision_change_rate": 0.01538772009,
+      "delta_1_0_bb": 0.02732253086,
+      "delta_1_0_ci_hi": 0.07430748457,
+      "delta_1_0_ci_lo": -0.01279378858,
+      "delta_2_1_bb": 0.06389660494,
+      "delta_2_1_ci_hi": 0.1070453318,
+      "delta_2_1_ci_lo": 0.01989178241,
+      "eta_bb": 0.0912191358,
+      "eta_ci_hi": 0.1529791667,
+      "eta_ci_lo": 0.03384220679,
+      "informative": 1,
+      "n_deals": 16200
+    }
+  }
+}

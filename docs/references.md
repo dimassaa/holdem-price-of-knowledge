@@ -22,7 +22,8 @@ equilibrium is not the target in a six-player general-sum game against fixed
 opponents — not as a claim that CFR addresses the value of information.
 Kuhn and Southey et al. benchmark clairvoyance and belief-conditioned play in
 games far smaller than this one; neither prices a reveal in a six-way
-pot-limit game with four betting rounds.
+pot-limit game with four betting rounds. The article uses all nine rows; no
+reference was added after the 2026-11-29 verification.
 
 The upstream repository is the same owner's work (R1.1). It is not described
 as third-party MIT code anywhere; see `NOTICE`.

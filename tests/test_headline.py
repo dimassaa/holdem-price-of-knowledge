@@ -1,7 +1,9 @@
 """Headline regressions: a 12-deal byte pin, the eta identity, the smoke anchor."""
 
+import csv
 import hashlib
 import json
+from collections import defaultdict
 from pathlib import Path
 
 import numpy as np
@@ -17,6 +19,8 @@ DATA = ROOT / "tests" / "data"
 REFERENCE = DATA / "reference"
 HEADLINE = json.loads((DATA / "headline.json").read_text(encoding="utf-8"))
 SMOKE = json.loads((DATA / "smoke_reference.json").read_text(encoding="utf-8"))
+FULL_SUMMARIES = ROOT / "artifacts" / "summaries"
+FULL_PIN = json.loads((DATA / "headline_full.json").read_text(encoding="utf-8"))
 
 
 def _twelve_deals():
@@ -66,6 +70,72 @@ def test_headline_eta_per_style_pinned():
         assert d10 == pytest.approx(pinned["delta_1_0_bb"], abs=1e-8)
         assert d21 == pytest.approx(pinned["delta_2_1_bb"], abs=1e-8)
         assert eta == pytest.approx(d10 + d21, abs=1e-12)
+
+
+def test_committed_headline_matches_deals_and_pin():
+    """The Phase C artifact: per-style eta is the committed deal-level mean.
+
+    Catches: a wrong k = 1 average, a mislabelled arm, a style filter that
+    reads the designated rather than the focal style, or a summary column that
+    no longer regenerates from ``deals.csv``. Tolerances are explicit: 1e-8
+    against the deal rows (which are written at ten significant digits) and
+    1e-9 against the pin (which keeps ten significant digits of the committed
+    summary).
+    """
+    sums = defaultdict(lambda: defaultdict(float))
+    counts = defaultdict(lambda: defaultdict(int))
+    with open(FULL_SUMMARIES / "deals.csv", encoding="utf-8", newline="") as handle:
+        reader = csv.reader(handle)
+        index = {name: column for column, name in enumerate(next(reader))}
+        for row in reader:
+            if row[index["table"]] != "A" or row[index["kind"]] != "full":
+                continue
+            arm = row[index["arm"]]
+            if arm not in ("k0", "k1a", "k1b", "k2"):
+                continue
+            style = row[index["focal_style"]]
+            sums[style][arm] += float(row[index["net_bb"]])
+            counts[style][arm] += 1
+
+    with open(FULL_SUMMARIES / "styles.csv", encoding="utf-8", newline="") as handle:
+        committed = {row["style"]: row for row in csv.DictReader(handle)}
+    assert set(committed) == set(FULL_PIN["styles"]) == set(sums)
+
+    for style, pinned in FULL_PIN["styles"].items():
+        for arm in ("k0", "k1a", "k1b", "k2"):
+            assert counts[style][arm] == pinned["n_deals"] == 16_200
+        mean = {arm: sums[style][arm] / counts[style][arm] for arm in sums[style]}
+        eta = mean["k2"] - mean["k0"]
+        d10 = 0.5 * (mean["k1a"] + mean["k1b"]) - mean["k0"]
+        d21 = mean["k2"] - 0.5 * (mean["k1a"] + mean["k1b"])
+        row = committed[style]
+        assert eta == pytest.approx(pinned["eta_bb"], abs=1e-9)
+        assert eta == pytest.approx(float(row["eta_bb"]), abs=1e-8)
+        assert d10 == pytest.approx(float(row["delta_1_0_bb"]), abs=1e-8)
+        assert d21 == pytest.approx(float(row["delta_2_1_bb"]), abs=1e-8)
+        assert eta == pytest.approx(d10 + d21, abs=1e-12)
+        assert float(row["eta_ci_lo"]) < eta < float(row["eta_ci_hi"])
+        assert int(row["n_deals"]) == 16_200
+        assert int(row["informative"]) == 1
+        assert float(row["decision_change_rate"]) >= 0.01
+
+    pooled = FULL_PIN["pooled_k2_0"]
+    with open(FULL_SUMMARIES / "contrasts.csv", encoding="utf-8", newline="") as handle:
+        row = [r for r in csv.DictReader(handle)
+               if r["contrast"] == "k2-0" and r["style"] == "all"][0]
+    assert float(row["estimate_bb"]) == pytest.approx(pooled["estimate_bb"], abs=1e-9)
+    assert float(row["ci_lo"]) == pytest.approx(pooled["ci_lo"], abs=1e-9)
+    assert float(row["ci_hi"]) == pytest.approx(pooled["ci_hi"], abs=1e-9)
+    assert int(row["n_deals"]) == 97_200
+
+    gate = FULL_PIN["placebo_pooled"]
+    with open(FULL_SUMMARIES / "placebo.csv", encoding="utf-8", newline="") as handle:
+        row = [r for r in csv.DictReader(handle) if r["scope"] == "all"][0]
+    assert float(row["estimate_bb"]) == pytest.approx(gate["estimate_bb"], abs=1e-9)
+    assert float(row["margin"]) == pytest.approx(0.06)
+    assert float(row["ci_lo"]) > -0.06 and float(row["ci_hi"]) < 0.06
+    assert max(float(row["p_lo"]), float(row["p_hi"])) <= 0.025
+    assert int(row["equivalent"]) == 1
 
 
 def test_smoke_delta_within_reference_ci():
