@@ -10,8 +10,8 @@ pilot or a smoke run. A smoke number appears only in the timing table, never as 
 |---|---|
 | Repository commit at run start | `95fb5e50b7413115021478fd41f00ce445252084` |
 | Artifacts committed in | `2581a75` (perf: run the full campaign on all cores) |
-| Preregistration file blob (manifest field) | `424e8484d02e38f27cd489429e464b460cbbb536` |
-| Commit that froze the preregistration | `528490a` |
+| Preregistration commit (manifest `prereg_commit`) | `528490aa7389f133e497aab54acc70314444753e` |
+| Preregistration file blob (manifest `prereg_blob`) | `424e8484d02e38f27cd489429e464b460cbbb536` |
 | Config digest | `e63a49d0c7caef03` |
 | Master seed | `20261129` |
 | Python / numpy | 3.12.14 / 2.5.5 |
@@ -38,10 +38,10 @@ given instead.
 | E5 | MC audit | inside `make full` | 20261129 | 972 deals at 400 / 1,600 / 200 iterations | 49.52 s | `summaries/audit.json`, `robustness.csv` |
 | E6 | Semi-bluff ablation | inside `make full` | 20261129 | 180 deals | 7.14 s | `robustness.csv` row R6 |
 | E7 | Summaries and bootstrap | inside `make full` | 20261129 | 36 contrasts, 10,000 resamples | 79.60 s | all `summaries/*.csv` |
-| E8 | Report and figures | inside `make full` | — | 7 figures, 2 HTML pages | not recorded (see §12.8) | `artifacts/figures/*.png`, `reports/*.html` |
+| E8 | Report and figures | inside `make full` | — | 7 figures, 2 HTML pages | not measured (see §12.8) | `artifacts/figures/*.png`, `reports/*.html` |
 | E9 | Smoke path | `make smoke` | 20261129 | 180 deals, table A, 900 he | 5.7 s of stages | `artifacts/smoke/` |
 | E10 | CI verification | `python scripts/run_campaign.py --blocks 5 --workers 1 --tables A --out artifacts/ci/` | 20261129 | 5 blocks, 1,188 rows, 1,008.2 he | 35.6 s campaign + 7.3 s analysis | `artifacts/ci/` |
-| E11 | Test and verifier gates | `make test`; `make verify` | — | 84 tests (80 run, 4 slow); digest, estimates, CIs, figures, worker hashes | 15.1 s; 23.8 s | test output; `verify OK` |
+| E11 | Test and verifier gates | `make test`; `make verify` | — | 87 tests (83 run, 4 slow); digest, estimates, CIs, figures, worker hashes | 15.1 s; 23.8 s | test output; `verify OK` |
 
 The non-overlapping manifest stages sum to 580.4 s: calibration 5.59 + campaign 394.63 + sessions 15.33 + write rows 13.68 + analysis
 137.25 + write bundle 13.89. `analysis_seconds` contains `summaries_seconds`, `audit_seconds`
@@ -61,7 +61,7 @@ be added again.
 | — MC audit (972 deals) | 49.52 | 1,600 and 200 iterations against 400 |
 | — Ablation (180 deals) | 7.14 | R6 |
 | Write summary bundle | 13.89 | all CSVs, JSON and manifest |
-| Report and figures | not recorded | see §12.8 |
+| Report and figures | not measured | see §12.8; manifest has `report_seconds: null` with the reason |
 | **Non-overlapping sum** | **580.37** | excludes the report stage |
 
 The calibration field `projected_minutes = 39.78` is the projection for its own recomputed
@@ -86,7 +86,10 @@ test in family A (m = 12). H1c is supported iff both H1a and H1b clear Holm; no 
 | Tight | +0.0912 | [+0.0338, +0.1530] | +0.0273 | [−0.0128, +0.0743] | +0.0639 | [+0.0199, +0.1070] | 1.54 % | [1.37, 1.71] | 0.3408 | 0.0088 | not supported |
 
 All six η intervals exclude zero, but only Loose passes the preregistered conjunction. The
-confirmatory claim is therefore limited to Loose; the other five rows are measured estimates.
++0.091 to +0.211 span is the range of six separate policy point estimates, not a confidence
+interval and not a confirmed interval; the policy-specific intervals are the ones in the table.
+The design's resolution is 0.135 bb/hand. The confirmatory claim is therefore limited to Loose;
+the other five rows are measured estimates.
 Tight's η is below the 0.135 bb/hand resolution and its H1a test fails, so it is not a small
 established effect. H5 is descriptive and is not supported by the ordering: Loose is largest,
 Mathematician third, Adaptive fifth, while Mathematician has the largest decision-change rate.
@@ -225,6 +228,7 @@ the upstream question and never enters the headline.
 | R1, R2, R4–R7 | `summaries/robustness.csv` | `check`, `style`, `value`, `agree`, `detail` |
 | R3 values and bounds | `summaries/audit.json` | `delta_2_0_1600`, `delta_2_0_400`, `se_400`; bound = 0.5 × `se_400` |
 | resolution 0.135 bb/hand | `manifest.json` | `timings.calibration.resolution_bb` = 0.1351353957 |
+| preregistration commit and blob | `manifest.json` | `prereg_commit`, `prereg_blob` |
 | deals, rows, hand-equivalents, stage times | `manifest.json` | top-level counts and `timings` |
 | session aggregates | `summaries/sessions.csv` | derived by the command in §10 |
 
@@ -262,25 +266,29 @@ value is `(2.865260 + 0.841621) × 4.64 / √16,200`.
    is conservative and no play is missing.
 7. **Session focal seat.** The spec does not choose it; the implementation fixes seat 0
    (Tight). Effect: the session arm describes one policy's survival, not six.
-8. **Report timing.** `timings["report_seconds"]` is written after the manifest is serialized, so
-   the manifest does not contain it. Effect: the stage is absent from the timing table; the
-   non-overlapping stages still sum to 580.4 s.
+8. **Report timing was not measured in this run.** The driver wrote `manifest.json` before
+   `build_report`, so `timings["report_seconds"]` was appended only to the in-memory dict after
+   serialization. The committed manifest now records `report_seconds: null` with that reason
+   instead of a fabricated number. Effect: the stage is absent from the timing table; the
+   non-overlapping stages still sum to 580.4 s. The driver now rewrites the manifest after the
+   report stage, so later runs record it.
 9. **Calibration projection label.** `projected_minutes` belongs to the recomputed 15,579-block
    plan, not the 2,700 blocks actually run. Effect: the field is not the run's projection; the
    chosen count is recorded as `n_blocks_chosen`.
 10. **The pilot variance is outside the spec's reproduction band.** σ̂ = 3.1745 is −31.6 % from
     the spec's 4.64. The preregistration records the branch; item 1 records why the frozen
     0.0925 is not the reported resolution.
-11. **The manifest's `prereg_commit` is a blob SHA.** `_git_prereg_commit` runs
-    `git rev-parse HEAD:docs/preregistration.md`, which returns the blob
-    `424e8484…`, not a commit. The commit that introduced the frozen file is `528490a`.
-    Effect: provenance is still verifiable by content hash, but the field is mislabelled;
-    README and the article quote both the blob and the commit.
-12. **Manifest command paths are absolute.** The committed `manifest.json`, and the smoke and
-    CI manifests, store an absolute interpreter path in `commands`. That violates the
-    repository's portability rule and means the manifest is not byte-identical across machines
-    even when the summaries and figures are. Effect: no result changes; provenance is still
-    readable, but the manifest needs relativization in a future run.
+11. **Preregistration provenance (fixed).** The manifest previously stored the file blob under
+    `prereg_commit`. It now records the commit that froze the file in `prereg_commit`
+    (`528490aa7389f133e497aab54acc70314444753e`, verified by `git rev-parse 528490a^{commit}`)
+    and the content hash in `prereg_blob` (`424e8484…`, verified by
+    `git rev-parse HEAD:docs/preregistration.md`). The two keys are distinct, so neither
+    reading is ambiguous.
+12. **Manifest portability (fixed).** The full, smoke and CI manifests stored an absolute
+    interpreter path in `commands`. They now store `.venv/bin/python` and repository-relative
+    arguments, so no artifact contains a machine-specific home prefix. Effect: no result
+    changes, and the manifest is portable.
+    `test_committed_artifacts_have_no_absolute_home_paths` guards this.
 
 ## 13. Artifact map and regeneration
 

@@ -12,6 +12,8 @@ import bisect
 import csv
 import json
 import re
+import shutil
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -26,6 +28,16 @@ NUMBER_RE = re.compile(r"([+-]?\d[\d,]*(?:\.\d+)?)\s*bb\b")
 
 
 RAW = {"deals.csv", "decisions.csv"}
+
+# A committed artifact must not name a machine's home directory. The pattern
+# covers the POSIX home roots and the Windows drive-users form; the raw deal
+# tables are skipped by size below because no path belongs there.
+HOME_PATH_RE = re.compile(
+    r"(?:^|[\s\"'=(:,])(?:/(?:home|Users)/|[A-Za-z]:\\Users\\)"
+)
+ARTIFACT_TEXT_SUFFIXES = {".json", ".csv", ".html", ".md", ".txt", ".yaml", ".yml"}
+MAX_SCAN_BYTES = 2_000_000
+MANIFESTS = ("artifacts/manifest.json",)
 
 
 def _summary_numbers():
@@ -145,3 +157,49 @@ def test_docs_set_is_present():
     assert "Cost if wrong" in method
     improvements = (ROOT / "IMPROVEMENTS.md").read_text(encoding="utf-8")
     assert "not_run" in improvements or "deferred" in improvements
+
+
+def test_committed_artifacts_have_no_absolute_home_paths():
+    """Committed manifests and artifacts must not embed a home directory.
+
+    A machine-specific prefix makes the manifest differ across checkouts even
+    when every result does not. The scan deliberately covers the generated
+    reports too, and skips only files too large to be text metadata.
+    """
+    offenders = []
+    for root in (ROOT / "artifacts", ROOT / "reports"):
+        for path in sorted(root.rglob("*")):
+            if (not path.is_file()
+                    or path.suffix.lower() not in ARTIFACT_TEXT_SUFFIXES
+                    or path.stat().st_size > MAX_SCAN_BYTES):
+                continue
+            text = path.read_text(encoding="utf-8", errors="replace")
+            match = HOME_PATH_RE.search(text)
+            if match:
+                offenders.append(f"{path.relative_to(ROOT)}: {match.group(0)!r}")
+    assert not offenders, "absolute home paths in committed artifacts:\n" + "\n".join(offenders)
+
+
+def test_manifest_commands_are_repository_relative():
+    for rel in MANIFESTS:
+        payload = json.loads((ROOT / rel).read_text(encoding="utf-8"))
+        assert payload["commands"], rel
+        for command in payload["commands"]:
+            for token in command.split():
+                assert not token.startswith("/"), f"{rel}: absolute path token {token!r}"
+
+
+def _git(*args: str) -> str:
+    return subprocess.run(["git", *args], cwd=ROOT, capture_output=True,
+                          text=True, check=True).stdout.strip()
+
+
+def test_manifest_prereg_records_commit_and_blob():
+    """`prereg_commit` must be the frozen file's commit, not its blob."""
+    if shutil.which("git") is None:
+        pytest.skip("git is not available")
+    manifest = json.loads((ROOT / "artifacts" / "manifest.json").read_text(encoding="utf-8"))
+    commit = manifest["prereg_commit"]
+    assert _git("rev-parse", "--verify", f"{commit}^{{commit}}") == commit
+    assert _git("log", "-1", "--format=%H", "--", "docs/preregistration.md") == commit
+    assert _git("rev-parse", "HEAD:docs/preregistration.md") == manifest["prereg_blob"]

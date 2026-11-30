@@ -11,10 +11,11 @@ seat — per policy — and does it depend on the opponent mix?
 
 Revealing both of one opponent's hole cards to a focal seat was estimated at **+0.091 to
 +0.211 bb/hand** across the six fixed policies at the preflop (Tight lowest, Loose highest;
-n = 16,200 deals per policy; unadjusted 95 % CIs exclude zero for all six). Only **Loose**
-cleared the preregistered H1a ∧ H1b conjunction (**+0.211 bb/hand, 95 % CI [+0.144, +0.278],
-n = 16,200**). The Monte Carlo fidelity check R3 disagrees, so the value is reported, not
-established.
+n = 16,200 deals per policy). That range is a descriptive span of six separate point
+estimates, not a confidence interval and not a confirmed interval: each policy's own unadjusted
+95 % CI excludes zero, but only **Loose** cleared the preregistered H1a ∧ H1b conjunction
+(**+0.211 bb/hand, 95 % CI [+0.144, +0.278], n = 16,200**). The Monte Carlo fidelity check R3
+disagrees, so the value is reported, not established.
 
 The design's resolution at 80 % power is **0.135 bb/hand** (family A, Holm m = 12, planning
 σ = 4.64). The pilot-σ figure recorded in the frozen preregistration was not confirmed by the
@@ -82,17 +83,18 @@ make report    # rebuild figures and reports/*.html from committed summaries
 
 | Command | Measured wall time | Notes |
 |---|---|---|
-| `make test` | 15.1 s | 80 tests; 4 slow gates run separately |
+| `make test` | 15.1 s | 83 tests; 4 slow gates run separately |
 | `make smoke` | 5.7 s of manifest stages | 180 deals, 900 hand-equivalents, 1 worker |
 | `make full` | 580.4 s of non-overlapping manifest stages | 97,200 deals, 994,821.55 hand-equivalents, 12 workers |
 | `make verify` | 23.8 s | digest, estimates, family CIs, figures, 1-vs-4-worker hashes |
-| `make report` | not recorded as its own stage | figures and `reports/index.html` regenerate from the summaries |
+| `make report` | not measured in this run | figures and `reports/index.html` regenerate from the summaries; see `docs/results.md` §12.8 |
 
 `make full` calibrates cost on both tables first, recomputes the block count by the frozen
 rule, records the projection in the manifest, and refuses to start above 40 projected minutes.
 The committed run used the frozen 2,700 blocks and master seed 20261129; config digest
-`e63a49d0c7caef03`; the preregistration file blob is `424e848`, frozen in commit
-`528490a` (the manifest field is the blob, not the commit; see `docs/results.md` §12.11).
+`e63a49d0c7caef03`; the preregistration is commit `528490a` with file blob `424e848`.
+The manifest records both under distinct keys, `prereg_commit` and `prereg_blob`, and its
+commands are repository-relative; see `docs/results.md` §12.11–§12.12.
 
 ## Artifacts
 

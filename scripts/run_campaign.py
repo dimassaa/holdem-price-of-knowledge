@@ -40,6 +40,19 @@ import numpy as np  # noqa: E402
 
 
 def _git_prereg_commit() -> str:
+    """The commit that last touched the frozen preregistration, not its blob."""
+    try:
+        out = subprocess.run(
+            ["git", "log", "-1", "--format=%H", "--", "docs/preregistration.md"],
+            cwd=ROOT, capture_output=True, text=True, check=True,
+        )
+        return out.stdout.strip()
+    except Exception:
+        return ""
+
+
+def _git_prereg_blob() -> str:
+    """The content hash of docs/preregistration.md at HEAD, for integrity."""
     try:
         out = subprocess.run(
             ["git", "rev-parse", "HEAD:docs/preregistration.md"],
@@ -48,6 +61,30 @@ def _git_prereg_commit() -> str:
         return out.stdout.strip()
     except Exception:
         return ""
+
+
+def _portable_path(value: str) -> str:
+    """Make an absolute path inside the repository root relative to it.
+
+    Committed manifests must not embed a machine-specific home directory; a
+    path outside the root is left untouched because it has no relative form.
+    """
+    path = Path(value)
+    if not path.is_absolute():
+        return value
+    try:
+        return str(path.relative_to(ROOT))
+    except ValueError:
+        return value
+
+
+def _portable_interpreter() -> str:
+    """The interpreter as a repository-relative path, or its bare name."""
+    exe = Path(sys.executable)
+    try:
+        return str(exe.relative_to(ROOT))
+    except ValueError:
+        return exe.name
 
 
 def _git_sha() -> str:
@@ -86,7 +123,8 @@ def main() -> int:
     config = Config()
     design = Design(n_blocks=n_blocks, master_seed=args.seed, tables=tables, placebo=True)
     timings = {}
-    commands = [" ".join([sys.executable, "scripts/run_campaign.py", *sys.argv[1:]])]
+    commands = [" ".join([_portable_interpreter(), "scripts/run_campaign.py",
+                          *(_portable_path(arg) for arg in sys.argv[1:])])]
 
     def log_stage(name: str, seconds: float, detail: str = "") -> None:
         print(f"[stage] {name}: {seconds:.1f}s {detail}".rstrip(), flush=True)
@@ -203,6 +241,7 @@ def main() -> int:
     payload = manifest_payload(
         config, design, args.seed, mode, commands, timings,
         prereg_commit=_git_prereg_commit(),
+        prereg_blob=_git_prereg_blob(),
         extra={
             "git_sha": _git_sha(),
             "python": sys.version.split()[0],
@@ -228,6 +267,10 @@ def main() -> int:
         build_report(out, include_browser=True, report_dir=top_level)
         timings["report_seconds"] = time.perf_counter() - started_report
         log_stage("report", timings["report_seconds"])
+        # The report reads the manifest for its mode banner and digest, so the
+        # first write must precede it. Rewrite now that the report is timed;
+        # otherwise the field is appended after serialization and lost.
+        write_manifest(out / "manifest.json", payload)
 
     deals_played = len({row["deal"] for row in rows})
     print(

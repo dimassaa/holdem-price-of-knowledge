@@ -476,13 +476,18 @@ def write_bundle(bundle: SummaryBundle, out_dir, include_pilot: bool = False) ->
 
 
 def manifest_payload(config, design: Design, master_seed: int, mode: str, commands,
-                     timings, prereg_commit: str = "", extra: dict | None = None) -> dict:
+                     timings, prereg_commit: str = "", prereg_blob: str = "",
+                     extra: dict | None = None) -> dict:
     """The manifest fields the spec fixes."""
     payload = {
         "config_digest": config_digest(config, design),
         "master_seed": master_seed,
         "mode": mode,
+        # The commit and the content hash are separate: the commit pins
+        # provenance, the blob lets a reader verify the frozen bytes even if
+        # history is rewritten.
         "prereg_commit": prereg_commit,
+        "prereg_blob": prereg_blob,
         "n_blocks": design.n_blocks,
         "tables": list(design.tables),
         "config": config.as_dict(),

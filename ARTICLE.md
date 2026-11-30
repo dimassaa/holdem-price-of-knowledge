@@ -7,12 +7,13 @@ focal seat in 6-max pot-limit Hold'em perfect knowledge of zero, one or two hole
 designated opponent from the preflop on, and played every treatment on the same 97,200 deals.
 Each of six ported policies was the focal seat on 16,200 deals. The design resolves 0.135
 bb/hand per policy at 80 % power (Holm, m = 12). Two-card estimates span +0.091 to +0.211
-bb/hand; all six unadjusted 95 % CIs exclude zero, but only Loose (+0.211, 95 % CI [+0.144,
-+0.278], n = 16,200) cleared the preregistered H1a ∧ H1b conjunction. The pooled +0.143
-(95 % CI [+0.117, +0.170], n = 97,200) is descriptive. The placebo passed TOST equivalence
-(+0.026 bb/hand, 95 % CI [−0.003, +0.055], margin ±0.06), but the Monte Carlo fidelity check R3
-disagrees, so we report the measured value within this policy class and claim no established
-effect. Nothing here is poker profitability.
+bb/hand; that span is a descriptive range of six policy-specific point estimates, not a
+confidence interval. All six unadjusted 95 % CIs exclude zero, but only Loose (+0.211, 95 % CI
+[+0.144, +0.278], n = 16,200) cleared the preregistered H1a ∧ H1b conjunction. The pooled
++0.143 (95 % CI [+0.117, +0.170], n = 97,200) is descriptive. The placebo passed TOST
+equivalence (+0.026 bb/hand, 95 % CI [−0.003, +0.055], margin ±0.06), but the Monte Carlo
+fidelity check R3 disagrees, so we report the measured value within this policy class and
+claim no established effect. Nothing here is poker profitability.
 
 ## 1. Introduction
 
@@ -274,8 +275,11 @@ invariant.
 recomputes the per-policy estimates and family CIs with independent code, checks the config
 digest, and compares three deals at one and four workers. The campaign used Python 3.12.14,
 numpy 2.5.5, master seed 20261129, config digest `e63a49d0c7caef03`, 12 workers and preregistration
-file blob `424e848`, frozen in commit `528490a`. The manifest records 97,200 deals, 1,190,787 rows, 994,821.55 hand-equivalents
-and 0.397 ms per played hand. Non-overlapping stage times sum to 580.4 s; the report stage is not separately recorded. The
+commit `528490a` with file blob `424e848`; the manifest records both keys. The manifest records
+97,200 deals, 1,190,787 rows, 994,821.55 hand-equivalents
+and 0.397 ms per played hand. Non-overlapping stage times sum to 580.4 s; the report stage was
+not measured in this run because the manifest was serialized before it, and the manifest now
+records the omission. The
 smoke path takes 5.7 s of manifest stages, the test suite 15.1 s and `make verify` 23.8 s. Summaries and figures are byte-stable across reruns and worker counts; the twelve-deal
 digest is pinned, and every headline number here is a rounded committed value; `docs/results.md`
 names the source column.
@@ -284,7 +288,8 @@ names the source column.
 
 Within six fixed, non-deceptive policies at 100 bb in 6-max pot-limit Hold'em, revealing both of
 one designated opponent's hole cards is estimated at +0.091 to +0.211 bb/hand at the preflop,
-n = 16,200 per policy. Only Loose clears the preregistered H1a ∧ H1b conjunction, at +0.211
+n = 16,200 per policy; that is a descriptive range across six separate policy estimates, not a
+confirmed interval. Only Loose clears the preregistered H1a ∧ H1b conjunction, at +0.211
 bb/hand (95 % CI [+0.144, +0.278]). The placebo passes TOST equivalence, all six policies pass
 the decision-change gate, and the opponent-mix family has no supported contrast. The exploratory
 Mathematician street slope is −0.101 bb/hand per street (95 % CI [−0.156, −0.045]), in the

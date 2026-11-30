@@ -1,6 +1,6 @@
 {
   "commands": [
-    "/home/dimass/opencode/29/repos/holdem-price-of-knowledge/.venv/bin/python scripts/run_campaign.py --full --workers 12 --out artifacts"
+    ".venv/bin/python scripts/run_campaign.py --full --workers 12 --out artifacts"
   ],
   "config": {
     "bb": 2,
@@ -44,7 +44,8 @@
   "n_blocks": 2700,
   "numpy": "2.5.5",
   "preflop_table_sha256": "25383f7a771dd622d4ae349d32935649fae7a2e6a5afc25b72469695ed62e102",
-  "prereg_commit": "424e8484d02e38f27cd489429e464b460cbbb536",
+  "prereg_blob": "424e8484d02e38f27cd489429e464b460cbbb536",
+  "prereg_commit": "528490aa7389f133e497aab54acc70314444753e",
   "python": "3.12.14",
   "resamples": 10000,
   "rows": 1190787,
@@ -69,6 +70,8 @@
       "underpowered": false
     },
     "campaign_seconds": 394.63324623100016,
+    "report_seconds": null,
+    "report_seconds_note": "not measured in this run: the driver serialized the manifest before the report stage; it now rewrites the manifest after reporting",
     "sessions_seconds": 15.329665588000353,
     "summaries_seconds": 79.60066090699911,
     "write_bundle_seconds": 13.893818247999661,
